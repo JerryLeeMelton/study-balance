@@ -54,6 +54,10 @@ Python + Streamlit + MySQL, standalone integration starter. UI in English.
    Expected: `[{'n': 0}]`. See **Troubleshooting** below if it fails.
 6. Start:
    ```bash
+   # ensure the virtual environment is running
+   source .venv/bin/activate
+   
+   # run the app
    streamlit run app.py
    ```
    Open http://localhost:8501.

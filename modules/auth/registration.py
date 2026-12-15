@@ -1,9 +1,13 @@
 import streamlit as st
 from mysql.connector import Error
 from modules.auth.auth_service import register
+from utils.timezones import get_timezones, get_browser_timezone
 
 def render():
     st.header('Create account')
+
+    timezones = get_timezones()
+
     with st.form('registration_form', clear_on_submit=False):
         first = st.text_input('First name')
         last = st.text_input('Last name')
@@ -11,7 +15,8 @@ def render():
         password = st.text_input('Password', type='password')
         confirm = st.text_input('Confirm password', type='password')
         hours = st.number_input('Study hours per day', 0.1, 24.0, 4.0, 0.1)
-        zone = st.text_input('Time zone', 'America/Chicago')
+        zone = st.selectbox('Time zone', options=timezones, index=timezones.index(get_browser_timezone()))
+        #zone = st.text_input('Time zone', 'America/Chicago')
         submitted = st.form_submit_button('Create account')
     if submitted:
         try:
