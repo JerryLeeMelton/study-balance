@@ -1,0 +1,151 @@
+course_id,user_id,course_name,instructor,description,start_date,end_date,color,status,archived_at,created_at,updated_at
+1,1,Python,Jennifer Clark,Introduction and applied practice in Python,2026-09-04,2026-12-20,#2563EB,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+2,1,Excel,Robert Davis,Introduction and applied practice in Excel,2026-09-07,2026-12-20,#9333EA,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+3,1,Tableau,Michael Lee,Introduction and applied practice in Tableau,2026-09-02,2026-12-20,#0D9488,Active,,2026-09-02 09:00:00,2026-09-02 09:00:00
+4,2,Excel,Robert Davis,Introduction and applied practice in Excel,2026-09-11,2026-12-20,#2563EB,Active,,2026-09-11 09:00:00,2026-09-11 09:00:00
+5,2,Web Development,Robert Davis,Introduction and applied practice in Web Development,2026-09-07,2026-12-20,#0D9488,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+6,2,Tableau,Michael Lee,Introduction and applied practice in Tableau,2026-09-06,2026-12-20,#9333EA,Active,,2026-09-06 09:00:00,2026-09-06 09:00:00
+7,3,Python,Priya Patel,Introduction and applied practice in Python,2026-09-02,2026-12-20,#2563EB,Active,,2026-09-02 09:00:00,2026-09-02 09:00:00
+8,3,Tableau,Jennifer Clark,Introduction and applied practice in Tableau,2026-09-04,2026-12-20,#2563EB,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+9,3,SQL,Jennifer Clark,Introduction and applied practice in SQL,2026-09-08,2026-12-20,#EA580C,Active,,2026-09-08 09:00:00,2026-09-08 09:00:00
+10,4,Database Design,Susan Wilson,Introduction and applied practice in Database Design,2026-09-08,2026-12-20,#2563EB,Active,,2026-09-08 09:00:00,2026-09-08 09:00:00
+11,4,Tableau,Jennifer Clark,Introduction and applied practice in Tableau,2026-09-05,2026-12-20,#2563EB,Active,,2026-09-05 09:00:00,2026-09-05 09:00:00
+12,4,SQL,Michael Lee,Introduction and applied practice in SQL,2026-09-10,2026-12-20,#2563EB,Active,,2026-09-10 09:00:00,2026-09-10 09:00:00
+13,5,Excel,Jennifer Clark,Introduction and applied practice in Excel,2026-09-02,2026-12-20,#9333EA,Active,,2026-09-02 09:00:00,2026-09-02 09:00:00
+14,5,Power BI,Robert Davis,Introduction and applied practice in Power BI,2026-09-11,2026-12-20,#EA580C,Active,,2026-09-11 09:00:00,2026-09-11 09:00:00
+15,5,Statistics,Robert Davis,Introduction and applied practice in Statistics,2026-09-01,2026-11-30,#0D9488,Archived,2026-12-01 00:00:00,2026-09-01 09:00:00,2026-12-01 00:00:00
+16,6,Power BI,Robert Davis,Introduction and applied practice in Power BI,2026-09-03,2026-12-20,#EA580C,Active,,2026-09-03 09:00:00,2026-09-03 09:00:00
+17,6,Business Analytics,Robert Davis,Introduction and applied practice in Business Analytics,2026-09-05,2026-12-20,#EA580C,Active,,2026-09-05 09:00:00,2026-09-05 09:00:00
+18,6,Python,Susan Wilson,Introduction and applied practice in Python,2026-09-09,2026-12-20,#0D9488,Active,,2026-09-09 09:00:00,2026-09-09 09:00:00
+19,7,Business Analytics,Robert Davis,Introduction and applied practice in Business Analytics,2026-09-05,2026-12-20,#0D9488,Active,,2026-09-05 09:00:00,2026-09-05 09:00:00
+20,7,Web Development,Jennifer Clark,Introduction and applied practice in Web Development,2026-09-01,2026-12-20,#EA580C,Active,,2026-09-01 09:00:00,2026-09-01 09:00:00
+21,7,Python,Susan Wilson,Introduction and applied practice in Python,2026-09-01,2026-12-20,#0D9488,Active,,2026-09-01 09:00:00,2026-09-01 09:00:00
+22,8,Tableau,Robert Davis,Introduction and applied practice in Tableau,2026-09-02,2026-12-20,#0D9488,Active,,2026-09-02 09:00:00,2026-09-02 09:00:00
+23,8,Excel,Priya Patel,Introduction and applied practice in Excel,2026-09-07,2026-12-20,#2563EB,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+24,8,Database Design,Priya Patel,Introduction and applied practice in Database Design,2026-09-01,2026-12-20,#2563EB,Active,,2026-09-01 09:00:00,2026-09-01 09:00:00
+25,9,Python,Michael Lee,Introduction and applied practice in Python,2026-09-04,2026-12-20,#0D9488,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+26,9,Project Management,Michael Lee,Introduction and applied practice in Project Management,2026-09-04,2026-12-20,#0D9488,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+27,9,Tableau,Priya Patel,Introduction and applied practice in Tableau,2026-09-03,2026-12-20,#0D9488,Active,,2026-09-03 09:00:00,2026-09-03 09:00:00
+28,10,Python,Priya Patel,Introduction and applied practice in Python,2026-09-03,2026-12-20,#0D9488,Active,,2026-09-03 09:00:00,2026-09-03 09:00:00
+29,10,Database Design,Priya Patel,Introduction and applied practice in Database Design,2026-09-04,2026-12-20,#0D9488,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+30,10,Statistics,Priya Patel,Introduction and applied practice in Statistics,2026-09-04,2026-11-30,#9333EA,Archived,2026-12-01 00:00:00,2026-09-04 09:00:00,2026-12-01 00:00:00
+31,11,Excel,Michael Lee,Introduction and applied practice in Excel,2026-09-02,2026-12-20,#9333EA,Active,,2026-09-02 09:00:00,2026-09-02 09:00:00
+32,11,Power BI,Jennifer Clark,Introduction and applied practice in Power BI,2026-09-10,2026-12-20,#EA580C,Active,,2026-09-10 09:00:00,2026-09-10 09:00:00
+33,11,Database Design,Priya Patel,Introduction and applied practice in Database Design,2026-09-10,2026-12-20,#9333EA,Active,,2026-09-10 09:00:00,2026-09-10 09:00:00
+34,12,Excel,Robert Davis,Introduction and applied practice in Excel,2026-09-08,2026-12-20,#EA580C,Active,,2026-09-08 09:00:00,2026-09-08 09:00:00
+35,12,Database Design,Susan Wilson,Introduction and applied practice in Database Design,2026-09-08,2026-12-20,#EA580C,Active,,2026-09-08 09:00:00,2026-09-08 09:00:00
+36,12,SQL,Robert Davis,Introduction and applied practice in SQL,2026-09-06,2026-12-20,#9333EA,Active,,2026-09-06 09:00:00,2026-09-06 09:00:00
+37,13,SQL,Robert Davis,Introduction and applied practice in SQL,2026-09-03,2026-12-20,#2563EB,Active,,2026-09-03 09:00:00,2026-09-03 09:00:00
+38,13,Python,Priya Patel,Introduction and applied practice in Python,2026-09-05,2026-12-20,#9333EA,Active,,2026-09-05 09:00:00,2026-09-05 09:00:00
+39,13,Tableau,Robert Davis,Introduction and applied practice in Tableau,2026-09-01,2026-12-20,#EA580C,Active,,2026-09-01 09:00:00,2026-09-01 09:00:00
+40,14,SQL,Susan Wilson,Introduction and applied practice in SQL,2026-09-06,2026-12-20,#EA580C,Active,,2026-09-06 09:00:00,2026-09-06 09:00:00
+41,14,Database Design,Priya Patel,Introduction and applied practice in Database Design,2026-09-02,2026-12-20,#0D9488,Active,,2026-09-02 09:00:00,2026-09-02 09:00:00
+42,14,Excel,Jennifer Clark,Introduction and applied practice in Excel,2026-09-10,2026-12-20,#0D9488,Active,,2026-09-10 09:00:00,2026-09-10 09:00:00
+43,15,Tableau,Robert Davis,Introduction and applied practice in Tableau,2026-09-10,2026-12-20,#9333EA,Active,,2026-09-10 09:00:00,2026-09-10 09:00:00
+44,15,Business Analytics,Jennifer Clark,Introduction and applied practice in Business Analytics,2026-09-11,2026-12-20,#2563EB,Active,,2026-09-11 09:00:00,2026-09-11 09:00:00
+45,15,Statistics,Robert Davis,Introduction and applied practice in Statistics,2026-09-05,2026-11-30,#2563EB,Archived,2026-12-01 00:00:00,2026-09-05 09:00:00,2026-12-01 00:00:00
+46,16,Project Management,Jennifer Clark,Introduction and applied practice in Project Management,2026-09-02,2026-12-20,#EA580C,Active,,2026-09-02 09:00:00,2026-09-02 09:00:00
+47,16,Business Analytics,Priya Patel,Introduction and applied practice in Business Analytics,2026-09-09,2026-12-20,#0D9488,Active,,2026-09-09 09:00:00,2026-09-09 09:00:00
+48,16,Statistics,Jennifer Clark,Introduction and applied practice in Statistics,2026-09-02,2026-12-20,#2563EB,Active,,2026-09-02 09:00:00,2026-09-02 09:00:00
+49,17,Power BI,Susan Wilson,Introduction and applied practice in Power BI,2026-09-04,2026-12-20,#9333EA,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+50,17,Python,Priya Patel,Introduction and applied practice in Python,2026-09-08,2026-12-20,#EA580C,Active,,2026-09-08 09:00:00,2026-09-08 09:00:00
+51,17,Statistics,Susan Wilson,Introduction and applied practice in Statistics,2026-09-11,2026-12-20,#0D9488,Active,,2026-09-11 09:00:00,2026-09-11 09:00:00
+52,18,Power BI,Susan Wilson,Introduction and applied practice in Power BI,2026-09-10,2026-12-20,#9333EA,Active,,2026-09-10 09:00:00,2026-09-10 09:00:00
+53,18,Web Development,Jennifer Clark,Introduction and applied practice in Web Development,2026-09-10,2026-12-20,#EA580C,Active,,2026-09-10 09:00:00,2026-09-10 09:00:00
+54,18,Python,Michael Lee,Introduction and applied practice in Python,2026-09-11,2026-12-20,#2563EB,Active,,2026-09-11 09:00:00,2026-09-11 09:00:00
+55,19,Business Analytics,Michael Lee,Introduction and applied practice in Business Analytics,2026-09-09,2026-12-20,#9333EA,Active,,2026-09-09 09:00:00,2026-09-09 09:00:00
+56,19,Excel,Jennifer Clark,Introduction and applied practice in Excel,2026-09-07,2026-12-20,#0D9488,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+57,19,Tableau,Robert Davis,Introduction and applied practice in Tableau,2026-09-01,2026-12-20,#0D9488,Active,,2026-09-01 09:00:00,2026-09-01 09:00:00
+58,20,Statistics,Michael Lee,Introduction and applied practice in Statistics,2026-09-04,2026-12-20,#0D9488,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+59,20,Project Management,Robert Davis,Introduction and applied practice in Project Management,2026-09-11,2026-12-20,#9333EA,Active,,2026-09-11 09:00:00,2026-09-11 09:00:00
+60,20,Power BI,Susan Wilson,Introduction and applied practice in Power BI,2026-09-06,2026-11-30,#EA580C,Archived,2026-12-01 00:00:00,2026-09-06 09:00:00,2026-12-01 00:00:00
+61,21,Statistics,Robert Davis,Introduction and applied practice in Statistics,2026-09-07,2026-12-20,#2563EB,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+62,21,Excel,Robert Davis,Introduction and applied practice in Excel,2026-09-02,2026-12-20,#EA580C,Active,,2026-09-02 09:00:00,2026-09-02 09:00:00
+63,21,Business Analytics,Michael Lee,Introduction and applied practice in Business Analytics,2026-09-05,2026-12-20,#2563EB,Active,,2026-09-05 09:00:00,2026-09-05 09:00:00
+64,22,Excel,Susan Wilson,Introduction and applied practice in Excel,2026-09-06,2026-12-20,#EA580C,Active,,2026-09-06 09:00:00,2026-09-06 09:00:00
+65,22,Database Design,Priya Patel,Introduction and applied practice in Database Design,2026-09-05,2026-12-20,#0D9488,Active,,2026-09-05 09:00:00,2026-09-05 09:00:00
+66,22,Tableau,Priya Patel,Introduction and applied practice in Tableau,2026-09-05,2026-12-20,#0D9488,Active,,2026-09-05 09:00:00,2026-09-05 09:00:00
+67,23,Project Management,Susan Wilson,Introduction and applied practice in Project Management,2026-09-11,2026-12-20,#0D9488,Active,,2026-09-11 09:00:00,2026-09-11 09:00:00
+68,23,Web Development,Robert Davis,Introduction and applied practice in Web Development,2026-09-06,2026-12-20,#2563EB,Active,,2026-09-06 09:00:00,2026-09-06 09:00:00
+69,23,Python,Robert Davis,Introduction and applied practice in Python,2026-09-01,2026-12-20,#0D9488,Active,,2026-09-01 09:00:00,2026-09-01 09:00:00
+70,24,Statistics,Robert Davis,Introduction and applied practice in Statistics,2026-09-08,2026-12-20,#9333EA,Active,,2026-09-08 09:00:00,2026-09-08 09:00:00
+71,24,Power BI,Susan Wilson,Introduction and applied practice in Power BI,2026-09-06,2026-12-20,#EA580C,Active,,2026-09-06 09:00:00,2026-09-06 09:00:00
+72,24,Database Design,Michael Lee,Introduction and applied practice in Database Design,2026-09-10,2026-12-20,#0D9488,Active,,2026-09-10 09:00:00,2026-09-10 09:00:00
+73,25,Project Management,Michael Lee,Introduction and applied practice in Project Management,2026-09-04,2026-12-20,#0D9488,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+74,25,Excel,Jennifer Clark,Introduction and applied practice in Excel,2026-09-03,2026-12-20,#EA580C,Active,,2026-09-03 09:00:00,2026-09-03 09:00:00
+75,25,Database Design,Priya Patel,Introduction and applied practice in Database Design,2026-09-08,2026-11-30,#9333EA,Archived,2026-12-01 00:00:00,2026-09-08 09:00:00,2026-12-01 00:00:00
+76,26,Web Development,Jennifer Clark,Introduction and applied practice in Web Development,2026-09-05,2026-12-20,#9333EA,Active,,2026-09-05 09:00:00,2026-09-05 09:00:00
+77,26,Excel,Priya Patel,Introduction and applied practice in Excel,2026-09-10,2026-12-20,#2563EB,Active,,2026-09-10 09:00:00,2026-09-10 09:00:00
+78,26,SQL,Priya Patel,Introduction and applied practice in SQL,2026-09-06,2026-12-20,#0D9488,Active,,2026-09-06 09:00:00,2026-09-06 09:00:00
+79,27,Web Development,Priya Patel,Introduction and applied practice in Web Development,2026-09-05,2026-12-20,#2563EB,Active,,2026-09-05 09:00:00,2026-09-05 09:00:00
+80,27,Database Design,Michael Lee,Introduction and applied practice in Database Design,2026-09-07,2026-12-20,#0D9488,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+81,27,Project Management,Michael Lee,Introduction and applied practice in Project Management,2026-09-09,2026-12-20,#2563EB,Active,,2026-09-09 09:00:00,2026-09-09 09:00:00
+82,28,Database Design,Michael Lee,Introduction and applied practice in Database Design,2026-09-06,2026-12-20,#EA580C,Active,,2026-09-06 09:00:00,2026-09-06 09:00:00
+83,28,Python,Michael Lee,Introduction and applied practice in Python,2026-09-04,2026-12-20,#2563EB,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+84,28,Statistics,Susan Wilson,Introduction and applied practice in Statistics,2026-09-06,2026-12-20,#9333EA,Active,,2026-09-06 09:00:00,2026-09-06 09:00:00
+85,29,Project Management,Robert Davis,Introduction and applied practice in Project Management,2026-09-07,2026-12-20,#0D9488,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+86,29,Web Development,Michael Lee,Introduction and applied practice in Web Development,2026-09-04,2026-12-20,#2563EB,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+87,29,Business Analytics,Susan Wilson,Introduction and applied practice in Business Analytics,2026-09-04,2026-12-20,#2563EB,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+88,30,Excel,Jennifer Clark,Introduction and applied practice in Excel,2026-09-06,2026-12-20,#EA580C,Active,,2026-09-06 09:00:00,2026-09-06 09:00:00
+89,30,Tableau,Robert Davis,Introduction and applied practice in Tableau,2026-09-01,2026-12-20,#EA580C,Active,,2026-09-01 09:00:00,2026-09-01 09:00:00
+90,30,SQL,Susan Wilson,Introduction and applied practice in SQL,2026-09-06,2026-11-30,#0D9488,Archived,2026-12-01 00:00:00,2026-09-06 09:00:00,2026-12-01 00:00:00
+91,31,SQL,Robert Davis,Introduction and applied practice in SQL,2026-09-09,2026-12-20,#2563EB,Active,,2026-09-09 09:00:00,2026-09-09 09:00:00
+92,31,Web Development,Susan Wilson,Introduction and applied practice in Web Development,2026-09-01,2026-12-20,#EA580C,Active,,2026-09-01 09:00:00,2026-09-01 09:00:00
+93,31,Database Design,Priya Patel,Introduction and applied practice in Database Design,2026-09-11,2026-12-20,#9333EA,Active,,2026-09-11 09:00:00,2026-09-11 09:00:00
+94,32,Business Analytics,Jennifer Clark,Introduction and applied practice in Business Analytics,2026-09-04,2026-12-20,#EA580C,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+95,32,Web Development,Jennifer Clark,Introduction and applied practice in Web Development,2026-09-09,2026-12-20,#2563EB,Active,,2026-09-09 09:00:00,2026-09-09 09:00:00
+96,32,Project Management,Susan Wilson,Introduction and applied practice in Project Management,2026-09-07,2026-12-20,#EA580C,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+97,33,Business Analytics,Robert Davis,Introduction and applied practice in Business Analytics,2026-09-04,2026-12-20,#2563EB,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+98,33,Tableau,Michael Lee,Introduction and applied practice in Tableau,2026-09-04,2026-12-20,#EA580C,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+99,33,Excel,Priya Patel,Introduction and applied practice in Excel,2026-09-06,2026-12-20,#2563EB,Active,,2026-09-06 09:00:00,2026-09-06 09:00:00
+100,34,Power BI,Susan Wilson,Introduction and applied practice in Power BI,2026-09-03,2026-12-20,#2563EB,Active,,2026-09-03 09:00:00,2026-09-03 09:00:00
+101,34,Project Management,Michael Lee,Introduction and applied practice in Project Management,2026-09-01,2026-12-20,#EA580C,Active,,2026-09-01 09:00:00,2026-09-01 09:00:00
+102,34,Database Design,Robert Davis,Introduction and applied practice in Database Design,2026-09-02,2026-12-20,#EA580C,Active,,2026-09-02 09:00:00,2026-09-02 09:00:00
+103,35,SQL,Jennifer Clark,Introduction and applied practice in SQL,2026-09-04,2026-12-20,#EA580C,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+104,35,Web Development,Priya Patel,Introduction and applied practice in Web Development,2026-09-06,2026-12-20,#0D9488,Active,,2026-09-06 09:00:00,2026-09-06 09:00:00
+105,35,Python,Susan Wilson,Introduction and applied practice in Python,2026-09-11,2026-11-30,#EA580C,Archived,2026-12-01 00:00:00,2026-09-11 09:00:00,2026-12-01 00:00:00
+106,36,Database Design,Jennifer Clark,Introduction and applied practice in Database Design,2026-09-02,2026-12-20,#2563EB,Active,,2026-09-02 09:00:00,2026-09-02 09:00:00
+107,36,Statistics,Priya Patel,Introduction and applied practice in Statistics,2026-09-03,2026-12-20,#0D9488,Active,,2026-09-03 09:00:00,2026-09-03 09:00:00
+108,36,Excel,Robert Davis,Introduction and applied practice in Excel,2026-09-07,2026-12-20,#EA580C,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+109,37,Tableau,Susan Wilson,Introduction and applied practice in Tableau,2026-09-11,2026-12-20,#2563EB,Active,,2026-09-11 09:00:00,2026-09-11 09:00:00
+110,37,Web Development,Susan Wilson,Introduction and applied practice in Web Development,2026-09-07,2026-12-20,#EA580C,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+111,37,Power BI,Michael Lee,Introduction and applied practice in Power BI,2026-09-02,2026-12-20,#2563EB,Active,,2026-09-02 09:00:00,2026-09-02 09:00:00
+112,38,Statistics,Jennifer Clark,Introduction and applied practice in Statistics,2026-09-08,2026-12-20,#EA580C,Active,,2026-09-08 09:00:00,2026-09-08 09:00:00
+113,38,Excel,Priya Patel,Introduction and applied practice in Excel,2026-09-04,2026-12-20,#0D9488,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+114,38,Project Management,Priya Patel,Introduction and applied practice in Project Management,2026-09-04,2026-12-20,#2563EB,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+115,39,SQL,Susan Wilson,Introduction and applied practice in SQL,2026-09-03,2026-12-20,#EA580C,Active,,2026-09-03 09:00:00,2026-09-03 09:00:00
+116,39,Power BI,Priya Patel,Introduction and applied practice in Power BI,2026-09-04,2026-12-20,#EA580C,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+117,39,Statistics,Susan Wilson,Introduction and applied practice in Statistics,2026-09-06,2026-12-20,#2563EB,Active,,2026-09-06 09:00:00,2026-09-06 09:00:00
+118,40,Tableau,Robert Davis,Introduction and applied practice in Tableau,2026-09-10,2026-12-20,#9333EA,Active,,2026-09-10 09:00:00,2026-09-10 09:00:00
+119,40,Project Management,Priya Patel,Introduction and applied practice in Project Management,2026-09-07,2026-12-20,#0D9488,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+120,40,Python,Priya Patel,Introduction and applied practice in Python,2026-09-09,2026-11-30,#0D9488,Archived,2026-12-01 00:00:00,2026-09-09 09:00:00,2026-12-01 00:00:00
+121,41,SQL,Michael Lee,Introduction and applied practice in SQL,2026-09-08,2026-12-20,#EA580C,Active,,2026-09-08 09:00:00,2026-09-08 09:00:00
+122,41,Power BI,Michael Lee,Introduction and applied practice in Power BI,2026-09-02,2026-12-20,#0D9488,Active,,2026-09-02 09:00:00,2026-09-02 09:00:00
+123,41,Database Design,Priya Patel,Introduction and applied practice in Database Design,2026-09-03,2026-12-20,#0D9488,Active,,2026-09-03 09:00:00,2026-09-03 09:00:00
+124,42,Power BI,Michael Lee,Introduction and applied practice in Power BI,2026-09-11,2026-12-20,#0D9488,Active,,2026-09-11 09:00:00,2026-09-11 09:00:00
+125,42,Tableau,Michael Lee,Introduction and applied practice in Tableau,2026-09-09,2026-12-20,#9333EA,Active,,2026-09-09 09:00:00,2026-09-09 09:00:00
+126,42,Excel,Michael Lee,Introduction and applied practice in Excel,2026-09-07,2026-12-20,#0D9488,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+127,43,Python,Michael Lee,Introduction and applied practice in Python,2026-09-02,2026-12-20,#0D9488,Active,,2026-09-02 09:00:00,2026-09-02 09:00:00
+128,43,Excel,Michael Lee,Introduction and applied practice in Excel,2026-09-11,2026-12-20,#EA580C,Active,,2026-09-11 09:00:00,2026-09-11 09:00:00
+129,43,Power BI,Priya Patel,Introduction and applied practice in Power BI,2026-09-09,2026-12-20,#0D9488,Active,,2026-09-09 09:00:00,2026-09-09 09:00:00
+130,44,Python,Susan Wilson,Introduction and applied practice in Python,2026-09-05,2026-12-20,#9333EA,Active,,2026-09-05 09:00:00,2026-09-05 09:00:00
+131,44,Statistics,Robert Davis,Introduction and applied practice in Statistics,2026-09-07,2026-12-20,#2563EB,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+132,44,Tableau,Michael Lee,Introduction and applied practice in Tableau,2026-09-07,2026-12-20,#2563EB,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+133,45,Web Development,Robert Davis,Introduction and applied practice in Web Development,2026-09-08,2026-12-20,#EA580C,Active,,2026-09-08 09:00:00,2026-09-08 09:00:00
+134,45,Statistics,Jennifer Clark,Introduction and applied practice in Statistics,2026-09-09,2026-12-20,#2563EB,Active,,2026-09-09 09:00:00,2026-09-09 09:00:00
+135,45,Tableau,Michael Lee,Introduction and applied practice in Tableau,2026-09-03,2026-11-30,#9333EA,Archived,2026-12-01 00:00:00,2026-09-03 09:00:00,2026-12-01 00:00:00
+136,46,Power BI,Robert Davis,Introduction and applied practice in Power BI,2026-09-11,2026-12-20,#EA580C,Active,,2026-09-11 09:00:00,2026-09-11 09:00:00
+137,46,Python,Robert Davis,Introduction and applied practice in Python,2026-09-09,2026-12-20,#EA580C,Active,,2026-09-09 09:00:00,2026-09-09 09:00:00
+138,46,Tableau,Priya Patel,Introduction and applied practice in Tableau,2026-09-10,2026-12-20,#9333EA,Active,,2026-09-10 09:00:00,2026-09-10 09:00:00
+139,47,Tableau,Priya Patel,Introduction and applied practice in Tableau,2026-09-09,2026-12-20,#2563EB,Active,,2026-09-09 09:00:00,2026-09-09 09:00:00
+140,47,Project Management,Robert Davis,Introduction and applied practice in Project Management,2026-09-06,2026-12-20,#9333EA,Active,,2026-09-06 09:00:00,2026-09-06 09:00:00
+141,47,Python,Priya Patel,Introduction and applied practice in Python,2026-09-10,2026-12-20,#2563EB,Active,,2026-09-10 09:00:00,2026-09-10 09:00:00
+142,48,SQL,Priya Patel,Introduction and applied practice in SQL,2026-09-07,2026-12-20,#EA580C,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+143,48,Python,Priya Patel,Introduction and applied practice in Python,2026-09-03,2026-12-20,#0D9488,Active,,2026-09-03 09:00:00,2026-09-03 09:00:00
+144,48,Web Development,Jennifer Clark,Introduction and applied practice in Web Development,2026-09-05,2026-12-20,#2563EB,Active,,2026-09-05 09:00:00,2026-09-05 09:00:00
+145,49,Database Design,Susan Wilson,Introduction and applied practice in Database Design,2026-09-11,2026-12-20,#EA580C,Active,,2026-09-11 09:00:00,2026-09-11 09:00:00
+146,49,Excel,Susan Wilson,Introduction and applied practice in Excel,2026-09-07,2026-12-20,#EA580C,Active,,2026-09-07 09:00:00,2026-09-07 09:00:00
+147,49,SQL,Michael Lee,Introduction and applied practice in SQL,2026-09-03,2026-12-20,#EA580C,Active,,2026-09-03 09:00:00,2026-09-03 09:00:00
+148,50,Business Analytics,Jennifer Clark,Introduction and applied practice in Business Analytics,2026-09-03,2026-12-20,#2563EB,Active,,2026-09-03 09:00:00,2026-09-03 09:00:00
+149,50,SQL,Michael Lee,Introduction and applied practice in SQL,2026-09-04,2026-12-20,#EA580C,Active,,2026-09-04 09:00:00,2026-09-04 09:00:00
+150,50,Project Management,Priya Patel,Introduction and applied practice in Project Management,2026-09-04,2026-11-30,#EA580C,Archived,2026-12-01 00:00:00,2026-09-04 09:00:00,2026-12-01 00:00:00
