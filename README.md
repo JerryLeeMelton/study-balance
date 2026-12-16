@@ -121,3 +121,13 @@ python -m unittest discover -s tests
 - Calendar month and course filter work; overdue red, completed not overdue, click deadline for details; upcoming list excludes completed/past assignments.
 - Register a second user; verify no first-user courses or assignments appear. Test direct calls with second user's ID and first user's course ID: result must be empty.
 - Check December to January boundaries and timezone date around midnight.
+
+## Notes on the analytics page
+
+The Analytics page is in `modules/analytics/` and follows the Analytics wireframe (FR-036 to FR-048):
+
+- `analytics_service.py` reads the figures from the views `v_weekly_workload`, `v_weekly_workload_by_course`, `v_user_progress` and `v_course_progress`.
+- `charts.py` draws the charts. To swap in a different chart, replace the body of a function there and keep its name and input. Any chart Streamlit can show works (Altair, `st.bar_chart`, `st.pyplot`, `st.plotly_chart`).
+- `analytics.py` lays out the page: workload on top, progress below.
+
+Workload counts active courses only. Progress counts every course, so archived courses appear in progress by course, marked "(archived)".
