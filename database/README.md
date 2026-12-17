@@ -65,6 +65,7 @@ There is one extra table that isn't in the ERD: `course_status_history`. The Cou
 The database enforces these rules itself, so a bad save fails with an error:
 
 - Email must be unique.
+- A student can't have two courses with the same name.
 - Daily study capacity must be more than 0 and no more than 24.
 - A course's end date can't be before its start date.
 - Estimated hours must be more than 0, and every assignment needs a due date.
@@ -87,7 +88,9 @@ Views are saved queries that you read like tables. They work out urgency, worklo
 
 ### `v_assignment_urgency`: one row per unfinished assignment
 
-Used by: Dashboard (priority tasks, overdue), Assignments, Calendar.
+Used by: Dashboard (priority tasks, overdue, upcoming).
+
+The Assignments and Calendar pages work out urgency in Python instead, with `urgency()` in `utils/dates.py`. It follows the same rules, but uses the student's own time zone to decide what "today" is.
 
 | Column | Meaning |
 |---|---|
@@ -154,7 +157,7 @@ Used by: Dashboard (totals), Analytics (progress tracking).
 
 ## Where this differs from the project documents
 
-- **"Today" is the computer's date, not the student's own time zone.** Working out each student's time zone inside MySQL needs extra setup that most MySQL installs don't include. All sample students are in Chicago, and the demo runs on one computer, so the result is the same.
+- **In the views, "today" is the computer's date, not the date in the student's own time zone.** Working out each student's time zone inside MySQL needs extra setup that most MySQL installs don't include. All sample students are in Chicago, and the demo runs on one computer, so the result is the same.
 - **Workload by course is its own view** (`v_weekly_workload_by_course`) instead of a second level inside `v_weekly_workload`. That keeps each view to one row per thing.
 - **The CSV's Presentation type becomes Other**, because Presentation isn't one of the seven official types.
 - **The workload window is 7 days, as the ERD says.** The requirements' 125% example uses a 3-day window, so its numbers won't match this view.

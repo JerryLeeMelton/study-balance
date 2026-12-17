@@ -6,12 +6,30 @@ A web app that helps students manage courses and assignments, see what's due, an
 
 You need these installed on your computer:
 
-- **Python 3.10 or newer**
-- **MySQL 8.0.16 or newer**, running, and its **root password**
+- **Python 3.10 or newer**, from [python.org](https://www.python.org/downloads/). On Windows, select **Add Python to PATH** in the installer.
+- **MySQL Server 8.0.16 or newer**, from [mysql.com](https://dev.mysql.com/downloads/mysql/). It must be running, and you need its **root password**, which you chose when you installed it.
+
+A code editor such as VS Code and MySQL Workbench are useful, but you don't need them to run the app.
+
+To check your Python version, run `python --version` (Windows) or `python3 --version` (macOS) in a terminal.
+
+To start MySQL if it isn't running:
+
+- **Windows:** press Windows + R, enter `services.msc`, right-click the MySQL service (for example `MySQL80`) and select **Start**.
+- **macOS:** open **System Settings → MySQL** and start the server. If you installed MySQL with Homebrew, run `brew services start mysql` instead.
+
+## Download the project
+
+Choose one of these:
+
+- **ZIP file:** on the [GitHub page](https://github.com/JerryLeeMelton/study-balance), select **Code → Download ZIP**, then extract it. The extracted folder is named `study-balance-main`. Rename it to `study-balance`, so it matches these instructions.
+- **Git:** run `git clone https://github.com/JerryLeeMelton/study-balance.git`
+
+You're in the right folder if you can see `app.py` and `requirements.txt` in it.
 
 ## First-time setup
 
-Open a terminal in the `study-balance` folder (in VS Code: **Terminal → New Terminal**), then follow these four steps.
+Open the `study-balance` folder in a terminal (in VS Code: **File → Open Folder**, then **Terminal → New Terminal**) and follow these four steps in order.
 
 **1. Create the virtual environment and install the packages**
 
@@ -35,7 +53,21 @@ You'll see `(.venv)` at the start of the terminal line once the virtual environm
 
 **2. Add your MySQL password**
 
-Make a copy of `.env.example` in the same folder and name it `.env`. Open `.env` and replace `your_mysql_root_password` with your MySQL root password. Don't share or commit `.env`.
+Make a copy of `.env.example` in the same folder and name it `.env`.
+
+macOS:
+
+```bash
+cp .env.example .env
+```
+
+Windows:
+
+```powershell
+copy .env.example .env
+```
+
+Open `.env` in your editor and replace `your_mysql_root_password` with your MySQL root password. Leave the other lines as they are. If your password contains spaces or a `#`, put single quotes around it: `DB_PASSWORD='my pass#1'`. If MySQL has no root password (common with Homebrew), leave nothing after `DB_PASSWORD=`. Don't share or commit `.env`.
 
 **3. Build the database**
 
@@ -51,6 +83,8 @@ Type `y` when asked. This creates the `studybalance` database with all its table
 streamlit run app.py
 ```
 
+The first time you use Streamlit, it may ask for your email address in the terminal. Leave it blank and press Enter.
+
 The app opens in your browser at http://localhost:8501. Log in with:
 
 - Email: `demo@example.com`
@@ -58,12 +92,19 @@ The app opens in your browser at http://localhost:8501. Log in with:
 
 ## Every time after that
 
-Open a terminal in the `study-balance` folder, activate the virtual environment, and start the app:
+Make sure MySQL is running. Open a terminal in the `study-balance` folder, activate the virtual environment, and start the app.
+
+macOS:
 
 ```bash
-source .venv/bin/activate     # macOS
-.venv\Scripts\activate        # Windows
+source .venv/bin/activate
+streamlit run app.py
+```
 
+Windows:
+
+```powershell
+.venv\Scripts\activate
 streamlit run app.py
 ```
 
@@ -97,15 +138,17 @@ python -m unittest discover -s tests
 
 | What you see | What to do |
 |---|---|
-| `No database settings found` | The `.env` file is missing. Repeat step 2. Make sure the file is named exactly `.env` and is in the `study-balance` folder. |
+| `No database settings found`, or `KeyError: 'DB_USER'` in the app | The `.env` file is missing. Repeat step 2. Make sure the file is named exactly `.env` (not `.env.txt`) and is in the `study-balance` folder. |
+| `A database error occurred` (in the app) | MySQL isn't running, or a setting in `.env` is wrong. The terminal shows the exact error. Look it up in this table. |
 | `1045 Access denied` | The password in `.env` is wrong. Check `DB_PASSWORD`. |
 | `1044 Access denied for user ... to database` | `.env` uses an account that can't create databases (for example `studybalance_user` from the old setup). Set `DB_USER=root` and use the root password. |
-| `2003 Can't connect` | MySQL isn't running. Start it (for example from MySQL Workbench or System Settings), then try again. |
+| `2003 Can't connect` | MySQL isn't running. Start it (see [Before you start](#before-you-start)), then try again. |
 | `1049 Unknown database` | The database hasn't been built yet. Run step 3. |
 | `Your database is missing or out of date` (in the app) | A teammate changed the tables since you built your database. Run step 3 again. This erases the accounts and courses you added. |
+| `python` is not recognized (Windows) | Use `py` instead. If that fails too, reinstall Python with **Add Python to PATH** selected, then open a new terminal. |
 | `command not found: python` (macOS) | Use `python3` instead, or activate the virtual environment first. |
-| `running scripts is disabled on this system` (Windows) | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again. |
-| `No module named streamlit` (or another package) | The virtual environment isn't active. Activate it, then try again. |
+| `running scripts is disabled on this system` (Windows) | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again. This only changes the setting for your own Windows account. |
+| `No module named streamlit` (or another package) | The virtual environment isn't active. Activate it, then try again. If it is active, run `pip install -r requirements.txt`. |
 
 ## Shared helpers
 
@@ -114,20 +157,21 @@ Use these instead of writing your own, so every page looks and behaves the same:
 - `utils/display.py`: success messages, error messages, course colors and colored banners.
 - `utils/navigation.py`: `go_to_page`, for a button that opens another page.
 - `utils/dates.py`: today's date in the student's time zone, and how urgent an assignment is.
+- `utils/timezones.py`: the list of time zones, and the one the student's browser uses.
 
 ## Notes on the login, profile and calendar modules
 
 - `modules.auth.session.require_user()` returns the signed-in user's ID or stops the page. All protected pages must call it. `logout()` clears the session. A browser refresh or new session may require logging in again.
 - `database.connection.query` is the shared way to run SQL. Always use `%s` placeholders for values, and don't cache user-specific data globally.
 - Passwords are hashed with Argon2.
-- The Calendar and Assignments pages work out urgency in Python, with `urgency()` in `utils/dates.py`. The `v_assignment_urgency` view gives the same result, if you'd rather read it from the database.
-- Time zone is editable on the profile, with Chicago as the default. The calendar includes archived-course history and completed items. The upcoming list leaves out completed items and archived courses.
+- The Calendar and Assignments pages work out urgency in Python, with `urgency()` in `utils/dates.py`. The Dashboard reads it from the `v_assignment_urgency` view, which follows the same rules but uses the database computer's date instead of the student's time zone.
+- The registration form starts with the time zone of the student's browser (or UTC if it isn't known), and the student can change it on the Profile page. The sample students use Chicago. The calendar includes archived-course history and completed items. The upcoming list leaves out completed items and archived courses.
 - The calendar's CSS is in `modules/calendar/calendar_styles.py`.
 - Password policy (8–128 characters), session lifetime and UI layout are provisional. Production deployment would need HTTPS, login throttling, secure database configuration, and a reviewed authentication and session policy.
 
 ### Manual acceptance checks
 
-- Register a valid account; reject duplicate email, invalid email, mismatched passwords and invalid timezone.
+- Register a valid account; reject duplicate email, invalid email and mismatched passwords. The time zone list starts on your own time zone.
 - Correct login works; incorrect password fails. Logout stops protected access.
 - Edit own profile, duplicate email rejected; changing capacity persists.
 - Calendar month and course filter work; overdue red, completed not overdue, click deadline for details; upcoming list excludes completed/past assignments.
