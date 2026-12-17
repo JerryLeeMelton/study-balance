@@ -110,6 +110,8 @@ streamlit run app.py
 
 After pulling new code from the team, also run `pip install -r requirements.txt`, in case the packages changed.
 
+If you download a new ZIP file instead, the new folder won't include your `.env` file or virtual environment. Copy your old `.env` into it, then repeat step 1 of the setup.
+
 Press `Ctrl+C` in the terminal to stop the app.
 
 ## Resetting the sample data
