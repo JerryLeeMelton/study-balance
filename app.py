@@ -17,7 +17,8 @@ st.markdown('''<style>
 [data-testid="stAppViewContainer"] :is(button,input,textarea,h1,h2,h3,p),
 [data-testid="stSidebar"] :is(button,h1,h2,h3,p),
 [data-testid="stDialog"] :is(button,h1,h2,h3,p) { font-family: inherit; }
-[data-testid="stSidebar"] [data-testid="stButton"] button { justify-content: flex-start; text-align: left; }
+[data-testid="stSidebar"] [data-testid="stButton"] button,
+[data-testid="stSidebar"] [data-testid="stButton"] button > div { justify-content: flex-start; }
 [data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"] { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; }
 </style>''', unsafe_allow_html=True)
 
@@ -52,20 +53,17 @@ with st.sidebar:
     st.subheader('StudyBalance', anchor=False)
     st.caption('Study smarter. Stay balanced.')
     st.divider()
-    if uid is None:
-        st.caption('ACCOUNT')
-    else:
-        st.caption('WORKSPACE')
+    st.caption('ACCOUNT' if uid is None else 'WORKSPACE')
     for page in pages:
         if uid is not None and page == 'Profile':
             st.divider()
             st.caption('ACCOUNT')
         st.button(f'{icons[page]}  {page}', key=f'nav_{page}',
                   type='primary' if st.session_state[state_key] == page else 'secondary',
-                  use_container_width=True, on_click=navigate, args=(page,))
+                  width='stretch', on_click=navigate, args=(page,))
     if uid is not None:
         st.divider()
-        if st.button('↪  Log out', key='nav_logout', use_container_width=True):
+        if st.button('↪  Log out', key='nav_logout', width='stretch'):
             logout()
 
 pages[st.session_state[state_key]].render()

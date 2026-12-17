@@ -67,6 +67,8 @@ source .venv/bin/activate     # macOS
 streamlit run app.py
 ```
 
+After pulling new code from the team, also run `pip install -r requirements.txt`, in case the packages changed.
+
 Press `Ctrl+C` in the terminal to stop the app.
 
 ## Resetting the sample data
@@ -100,17 +102,26 @@ python -m unittest discover -s tests
 | `1044 Access denied for user ... to database` | `.env` uses an account that can't create databases (for example `studybalance_user` from the old setup). Set `DB_USER=root` and use the root password. |
 | `2003 Can't connect` | MySQL isn't running. Start it (for example from MySQL Workbench or System Settings), then try again. |
 | `1049 Unknown database` | The database hasn't been built yet. Run step 3. |
+| `Your database is missing or out of date` (in the app) | A teammate changed the tables since you built your database. Run step 3 again. This erases the accounts and courses you added. |
 | `command not found: python` (macOS) | Use `python3` instead, or activate the virtual environment first. |
 | `running scripts is disabled on this system` (Windows) | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again. |
 | `No module named streamlit` (or another package) | The virtual environment isn't active. Activate it, then try again. |
+
+## Shared helpers
+
+Use these instead of writing your own, so every page looks and behaves the same:
+
+- `utils/display.py`: success messages, error messages, course colors and colored banners.
+- `utils/dates.py`: today's date in the student's time zone, and how urgent an assignment is.
 
 ## Notes on the login, profile and calendar modules
 
 - `modules.auth.session.require_user()` returns the signed-in user's ID or stops the page. All protected pages must call it. `logout()` clears the session. A browser refresh or new session may require logging in again.
 - `database.connection.query` is the shared way to run SQL. Always use `%s` placeholders for values, and don't cache user-specific data globally.
 - Passwords are hashed with Argon2.
-- The calendar works out urgency in Python. The `v_assignment_urgency` view now gives the same result, if you'd rather read it from the database.
-- Time zone is editable on the profile, with Chicago as the default. The calendar includes archived-course history and completed items. The upcoming list excludes completed items.
+- The Calendar and Assignments pages work out urgency in Python, with `urgency()` in `utils/dates.py`. The `v_assignment_urgency` view gives the same result, if you'd rather read it from the database.
+- Time zone is editable on the profile, with Chicago as the default. The calendar includes archived-course history and completed items. The upcoming list leaves out completed items and archived courses.
+- The calendar's CSS is in `modules/calendar/calendar_styles.py`.
 - Password policy (8–128 characters), session lifetime and UI layout are provisional. Production deployment would need HTTPS, login throttling, secure database configuration, and a reviewed authentication and session policy.
 
 ### Manual acceptance checks
@@ -139,5 +150,4 @@ Written by Ana (FR-007 to FR-029). The pages are in `modules/courses/` and `modu
 - Archiving or restoring a course asks for a reason and a confirmation. Each one is saved in the `course_status_history` table, with the course's progress at that moment, and shown under "Course Activity". `course_status_service.py` handles this.
 - Assignments in an archived course are read-only, and restoring the course makes them editable again.
 - A course can only be deleted when it has no assignments (BR-011).
-- Urgency is worked out in Python with the student's own date, the same way the calendar does it.
 - Her tests are in `tests/test_ana_rules.py`.

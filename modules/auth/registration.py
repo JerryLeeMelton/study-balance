@@ -1,6 +1,7 @@
 import streamlit as st
-from mysql.connector import Error
+from mysql.connector import Error, errorcode
 from modules.auth.auth_service import register
+from utils.display import show_database_error
 from utils.timezones import get_timezones, get_browser_timezone
 
 def render():
@@ -16,7 +17,6 @@ def render():
         confirm = st.text_input('Confirm password', type='password')
         hours = st.number_input('Study hours per day', 0.1, 24.0, 4.0, 0.1)
         zone = st.selectbox('Time zone', options=timezones, index=timezones.index(get_browser_timezone()))
-        #zone = st.text_input('Time zone', 'America/Chicago')
         submitted = st.form_submit_button('Create account')
     if submitted:
         try:
@@ -25,4 +25,7 @@ def render():
         except ValueError as e:
             st.error(str(e))
         except Error as e:
-            st.error('Email already registered.' if e.errno == 1062 else 'Database unavailable or write failed.')
+            if e.errno == errorcode.ER_DUP_ENTRY:
+                st.error('Email already registered.')
+            else:
+                show_database_error(e)

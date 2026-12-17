@@ -1,1063 +1,260 @@
+"""The Courses page.
 
-# StudyBalance - Course Management Frontend
-# Developer: Ana
-# Task #7
-# Functional Requirements: FR-007 to FR-012
-# Business Rules: BR-001, BR-009, BR-011, BR-013
+Developer: Ana (Task #7). Requirements: FR-007 to FR-012, BR-001, BR-009, BR-011, BR-013.
+"""
+from html import escape
 
-import re
-import logging
-
-import streamlit as st
 import pandas as pd
+import streamlit as st
 from mysql.connector import Error
 
-from modules.courses.courses_service import (
-    get_courses,
-    add_course,
-    update_course,
-    get_course_progress,
-    get_course_assignments,
-    archive_course,
-    delete_course
-)
-from modules.courses.courses_service import (
-    restore_course,
-    get_course_activity
-)
-
+from modules.auth.session import require_user
 from modules.courses.course_status_service import (
-    ARCHIVE_REASONS,
-    ARCHIVE_EXPLANATION_REQUIRED,
-    RESTORE_REASONS,
-    RESTORE_EXPLANATION_REQUIRED
-)
-logger = logging.getLogger(__name__)
+    ARCHIVE_EXPLANATION_REQUIRED, ARCHIVE_REASONS, RESTORE_EXPLANATION_REQUIRED, RESTORE_REASONS,
+    change_course_status, get_course_activity)
+from modules.courses.courses_service import (
+    add_course, delete_course, get_course_assignments, get_courses, update_course)
+from utils.display import (
+    PRIORITY_COLORS, course_color, form_version, save_message, show_banner, show_database_error,
+    show_errors, show_saved_message)
+
+# Cell styles for the Status column of the assignments table.
+STATUS_STYLES = {
+    'Not Started': 'background-color: #F0F1F3; color: #4B5563',
+    'In Progress': 'background-color: #E8F1FC; color: #1D4ED8',
+    'Completed': 'background-color: #E7F5EC; color: #15803D',
+}
 
-
-# -------------------------------------------
-# 1. DISPLAY OPERATION RESULTS
-# -------------------------------------------
-
-def show_success(user_id, message):
-
-    st.session_state[f'courses_message_{user_id}'] = message
-    st.rerun()
-
-
-def show_database_error():
-
-    logger.exception('Course database operation failed.')
-
-    st.error(
-        'A database error occurred. Please refresh '
-        'the page and verify the saved information.'
-    )
-
-
-# -------------------------------------------
-# 2. ADD / EDIT COURSE FORM
-# FR-007, FR-009, BR-001
-# -------------------------------------------
-
-def course_form(user_id, course=None):
-
-    editing = course is not None
-    course = course or {}
-
-    course_id = course.get('course_id', 'new')
-    prefix = f'course_form_{user_id}_{course_id}'
-
-    default_color = course.get('color') or '#2563EB'
-
-    if not re.fullmatch(r'#[0-9a-fA-F]{6}', default_color):
-        default_color = '#2563EB'
-
-    with st.form(prefix, clear_on_submit=not editing):
-
-        name = st.text_input(
-            'Course Name *',
-            value=course.get('course_name') or '',
-            max_chars=100
-        )
-
-        instructor = st.text_input(
-            'Instructor',
-            value=course.get('instructor') or '',
-            max_chars=100
-        )
-
-        description = st.text_area(
-            'Description',
-            value=course.get('description') or ''
-        )
-
-        col1, col2 = st.columns(2)
-
-        with col1:
-
-            start_date = st.date_input(
-                'Start Date',
-                value=course.get('start_date')
-            )
-
-        with col2:
-
-            end_date = st.date_input(
-                'End Date',
-                value=course.get('end_date')
-            )
-
-        color = st.color_picker(
-            'Course Color',
-            value=default_color
-        )
-
-        submitted = st.form_submit_button(
-            'Save Changes' if editing else 'Add Course'
-        )
-
-    if submitted:
-
-        try:
-
-            if editing:
-
-                update_course(
-                    user_id,
-                    course_id,
-                    name,
-                    instructor,
-                    description,
-                    start_date,
-                    end_date,
-                    color
-                )
-
-                show_success(
-                    user_id,
-                    'Course updated successfully.'
-                )
-
-            else:
-
-                add_course(
-                    user_id,
-                    name,
-                    instructor,
-                    description,
-                    start_date,
-                    end_date,
-                    color
-                )
-
-                show_success(
-                    user_id,
-                    'Course added successfully.'
-                )
-
-        except ValueError as e:
-
-            st.error(str(e))
-
-        except Error:
-
-            show_database_error()
-
-
-# -------------------------------------------
-# 3. VIEW COURSE ASSIGNMENTS
-# FR-011, BR-001
-# -------------------------------------------
-
-def show_assignments(user_id, course_id):
-
-    try:
-
-        assignments = get_course_assignments(
-            user_id,
-            course_id
-        )
-
-        if not assignments:
-
-            st.info(
-                'There are no assignments for this course.'
-            )
-
-            return
-
-        rows = []
-
-        for assignment in assignments:
-
-            rows.append({
-                'Assignment': assignment['title'],
-                'Type': assignment['assignment_type'],
-                'Due Date': assignment['due_date'],
-                'Estimated Hours': float(
-                    assignment['estimated_hours']
-                ),
-                'Priority': assignment['priority'],
-                'Status': assignment['status']
-            })
-
-
-        # Convert assignment records to a DataFrame.
-
-        df = pd.DataFrame(rows)
-
-        # Assignment status colors.
-
-        status_colors = {
-            'Not Started': (
-                'background-color: #F0F1F3; '
-                'color: #4B5563;'
-            ),
-            'In Progress': (
-                'background-color: #E8F1FC; '
-                'color: #1D4ED8;'
-            ),
-            'Completed': (
-                'background-color: #E7F5EC; '
-                'color: #15803D;'
-            )
-        }
-
-        # Assignment priority colors.
-
-        priority_colors = {
-            'High': (
-                'color: #B91C1C; '
-                'font-weight: bold;'
-            ),
-            'Medium': (
-                'color: #C2410C; '
-                'font-weight: bold;'
-            ),
-            'Low': (
-                'color: #15803D; '
-                'font-weight: bold;'
-            )
-        }
-
-        # Apply colors to Status and Priority only.
-
-        styled_df = df.style.apply(
-            lambda column: [
-                status_colors.get(value, '')
-                for value in column
-            ],
-            subset=['Status']
-        ).apply(
-            lambda column: [
-                priority_colors.get(value, '')
-                for value in column
-            ],
-            subset=['Priority']
-        )
-
-        st.dataframe(
-            styled_df,
-            hide_index=True,
-            width="stretch"
-        )
-
-
-    except Error:
-
-        show_database_error()
-
-
-
-# -------------------------------------------
-# 4. ARCHIVE COURSE AND RESTORE INTERFACE
-# FR-012, BR-001, BR-009, BR-013
-#
-# Course status changes use the validated
-# transaction service.
-# -------------------------------------------
-
-def course_status_action(
-    user_id,
-    course,
-    progress,
-    restoring=False
-):
-
-    course_id = course['course_id']
-
-    action = 'Restore' if restoring else 'Archive'
-
-    operation = 'restoring' if restoring else 'archiving'
-
-    prefix = (
-        f'course_status_{user_id}_'
-        f'{course_id}_{action}'
-    )
-
-    confirmation_key = f'{prefix}_confirmation'
-
-    revision_key = f'{prefix}_revision'
-
-    revision = st.session_state.get(
-        revision_key, 0
-    )
-
-    widget_prefix = f'{prefix}_{revision}'
-
-    reasons = (
-        RESTORE_REASONS
-        if restoring
-        else ARCHIVE_REASONS
-    )
-
-    required_explanations = (
-        RESTORE_EXPLANATION_REQUIRED
-        if restoring
-        else ARCHIVE_EXPLANATION_REQUIRED
-    )
-
-    pending = int(
-        progress.get(
-            'pending_assignments', 0
-        ) or 0
-    )
-
-    with st.expander(f'{action} Course'):
-
-        # Explain the consequences of the action.
-
-        if restoring:
-
-            st.warning(
-                '**Review assignment deadlines '
-                'and workload**\n\n'
-                'Existing deadlines and estimated '
-                'hours will remain unchanged. '
-                'Urgency and workload will be '
-                'recalculated automatically. '
-                'Please review and update your '
-                'assignments as necessary to reflect '
-                'your current circumstances.'
-            )
-
-        else:
-
-            st.info(
-                'Archiving this course will remove '
-                'its assignments from your active '
-                'workload and make them read-only. '
-                'Assignment information and academic '
-                'progress will be preserved.'
-            )
-
-        # Select the reason.
-
-        reason = st.selectbox(
-            f'Reason for {operation} *',
-            options=reasons,
-            index=None,
-            placeholder=(
-                f'Select a reason for {operation}'
-            ),
-            key=f'{widget_prefix}_reason'
-        )
-
-        # Require explanations for selected reasons.
-
-        explanation_required = (
-            reason in required_explanations
-        )
-
-        explanation_label = (
-            'Additional explanation *'
-            if explanation_required
-            else 'Additional explanation (optional)'
-        )
-
-        explanation = st.text_area(
-            explanation_label,
-            placeholder=(
-                'Provide additional information.'
-            ),
-            max_chars=2000,
-            key=f'{widget_prefix}_explanation'
-        )
-
-        # Prevent incomplete courses from being
-        # archived under Course Completed.
-
-        blocked = (
-            not restoring
-            and reason == 'Course Completed'
-            and pending > 0
-        )
-
-        if blocked:
-
-            st.error(
-                f'This course contains {pending} '
-                'unfinished assignment(s). '
-                'Complete them before selecting '
-                'Course Completed, or select '
-                'another applicable reason.'
-            )
-
-        if explanation_required and not explanation.strip():
-
-            st.caption(
-                'An explanation is required '
-                'for the selected reason.'
-            )
-
-        # Require acknowledgment.
-
-        acknowledgment_text = (
-            'I understand that restoring this '
-            'course will return its assignments '
-            'to my active workload.'
-            if restoring
-            else
-            'I understand that archiving this '
-            'course will remove its assignments '
-            'from my active workload and make '
-            'them read-only.'
-        )
-
-        acknowledged = st.checkbox(
-            acknowledgment_text,
-            key=f'{widget_prefix}_acknowledged'
-        )
-
-        # Determine whether the request is valid.
-
-        ready = (
-            reason is not None
-            and not blocked
-            and acknowledged
-            and (
-                not explanation_required
-                or bool(explanation.strip())
-            )
-        )
-
-        # Save the exact details being confirmed.
-        # Changing any input invalidates confirmation.
-
-        request_details = (
-            reason,
-            explanation.strip(),
-            acknowledged
-        )
-
-        saved_confirmation = (
-            st.session_state.get(
-                confirmation_key
-            )
-        )
-
-        if saved_confirmation != request_details:
-
-            st.session_state.pop(
-                confirmation_key,
-                None
-            )
-
-        confirmation_pending = (
-            ready
-            and st.session_state.get(
-                confirmation_key
-            ) == request_details
-        )
-
-        # Initial archive or restore button.
-
-        if not confirmation_pending:
-
-            if st.button(
-                f'{action} Course',
-                key=f'{widget_prefix}_request',
-                disabled=not ready
-            ):
-
-                st.session_state[
-                    confirmation_key
-                ] = request_details
-
-                st.rerun()
-
-        else:
-
-            # Final confirmation.
-
-            st.warning(
-                f"Confirm {operation} "
-                f"{course['course_name']}?"
-            )
-
-            col1, col2 = st.columns(2)
-
-            with col1:
-
-                if st.button(
-                    'Cancel',
-                    key=f'{widget_prefix}_cancel'
-                ):
-
-                    st.session_state.pop(
-                        confirmation_key,
-                        None
-                    )
-
-                    st.rerun()
-
-            with col2:
-
-                confirmed = st.button(
-                    f'Confirm {action}',
-                    key=f'{widget_prefix}_confirm',
-                    type='primary',
-                    disabled=not ready
-                )
-
-            if confirmed:
-
-                try:
-
-                    if restoring:
-
-                        restore_course(
-                            user_id=user_id,
-                            course_id=course_id,
-                            reason=reason,
-                            explanation=explanation,
-                            acknowledged=acknowledged,
-                            confirmed=True
-                        )
-
-                        message = (
-                            'Course restored successfully. '
-                            'Please review assignment '
-                            'deadlines and workload.'
-                        )
-
-                    else:
-
-                        archive_course(
-                            user_id=user_id,
-                            course_id=course_id,
-                            reason=reason,
-                            explanation=explanation,
-                            acknowledged=acknowledged,
-                            confirmed=True
-                        )
-
-                        message = (
-                            'Course archived successfully.'
-                        )
-
-                    # Clear confirmation and reset
-                    # controls for future operations.
-
-                    st.session_state.pop(
-                        confirmation_key,
-                        None
-                    )
-
-                    st.session_state[
-                        revision_key
-                    ] = revision + 1
-
-                    show_success(
-                        user_id,
-                        message
-                    )
-
-                except ValueError as e:
-
-                    st.session_state.pop(
-                        confirmation_key,
-                        None
-                    )
-
-                    st.error(str(e))
-
-                except Error:
-
-                    st.session_state.pop(
-                        confirmation_key,
-                        None
-                    )
-
-                    show_database_error()
-
-
-# -------------------------------------------
-# ARCHIVE COURSE
-# FR-012, BR-001, BR-013
-# -------------------------------------------
-
-def archive_action(
-    user_id,
-    course,
-    progress
-):
-
-    course_status_action(
-        user_id,
-        course,
-        progress,
-        restoring=False
-    )
-
-
-# -------------------------------------------
-# RESTORE COURSE
-# Course Management Enhancement
-# -------------------------------------------
-
-def restore_action(
-    user_id,
-    course,
-    progress
-):
-
-    course_status_action(
-        user_id,
-        course,
-        progress,
-        restoring=True
-    )
-
-
-# -------------------------------------------
-# COURSE ACTIVITY
-# BR-001, BR-009, BR-013
-# -------------------------------------------
-
-def show_course_activity(
-    user_id,
-    course_id
-):
-
-    with st.expander('Course Activity'):
-
-        try:
-
-            events = get_course_activity(
-                user_id,
-                course_id
-            )
-
-        except Error:
-
-            show_database_error()
-
-            return
-
-        if not events:
-
-            st.info(
-                'No course activity has been '
-                'recorded yet.'
-            )
-
-            return
-
-        for event in events:
-
-            event_name = (
-                'Archived'
-                if event['event_type'] == 'Archive'
-                else 'Restored'
-            )
-
-            with st.container(border=True):
-
-                if event['event_type'] == 'Archive':
-
-                    activity_background = '#F0F1F3'
-                    activity_color = '#4B5563'
-
-                else:
-
-                    activity_background = '#E7F5EC'
-                    activity_color = '#15803D'
-
-                st.markdown(
-                    f"""
-                    <div style="
-                        background-color: {activity_background};
-                        color: {activity_color};
-                        padding: 12px 16px;
-                        border-radius: 6px;
-                        font-weight: 600;
-                    ">
-                        {event_name}
-                    </div>
-                    """,
-                    unsafe_allow_html=True
-                )
-
-                st.write(
-                    'Reason:',
-                    event['reason']
-                )
-
-                st.caption('Explanation')
-
-                st.text(
-                    event['explanation']
-                    or 'Not provided'
-                )
-
-                date_label = (
-                    'Archived on'
-                    if event['event_type'] == 'Archive'
-                    else 'Restored on'
-                )
-
-                st.caption(
-                    f"{date_label} (UTC): "
-                    + event['event_at'].strftime(
-                        '%b %d, %Y %H:%M:%S'
-                    )
-                )   
-
-                col1, col2, col3, col4 = (
-                    st.columns(4)
-                )
-
-                col1.metric(
-                    'Assignments',
-                    event['total_assignments']
-                )
-
-                col2.metric(
-                    'Completed',
-                    event['completed_assignments']
-                )
-
-                col3.metric(
-                    'Pending',
-                    event['pending_assignments']
-                )
-
-                col4.metric(
-                    'Progress',
-                    f"{event['completion_percentage']:.2f}%"
-                )
-
-                st.caption(
-                    'Academic progress at the '
-                    'time of this activity.'
-                )
-
-
-# -------------------------------------------
-# 5. DELETE COURSE
-# FR-010, BR-001, BR-011
-# -------------------------------------------
-
-def delete_action(user_id, course, total_assignments):
-
-    course_id = course['course_id']
-
-    with st.expander('Delete Course'):
-
-        if total_assignments > 0:
-
-            st.warning(
-                'A course containing assignments '
-                'cannot be deleted.'
-            )
-
-            return
-
-        st.warning(
-            'Deleting this course permanently '
-            'removes the course record.'
-        )
-
-        confirmed = st.checkbox(
-            'Confirm permanent deletion',
-            key=f'delete_confirm_{user_id}_{course_id}'
-        )
-
-        if st.button(
-            'Delete',
-            key=f'delete_{user_id}_{course_id}',
-            disabled=not confirmed
-        ):
-
-            try:
-
-                delete_course(user_id, course_id)
-
-                show_success(
-                    user_id,
-                    'Course deleted successfully.'
-                )
-
-            except ValueError as e:
-
-                st.error(str(e))
-
-            except Error:
-
-                show_database_error()
-
-
-# -------------------------------------------
-# 6. DISPLAY COURSE INFORMATION AND PROGRESS
-# FR-008, FR-011
-# BR-001, BR-009, BR-013
-# -------------------------------------------
-
-def show_course(user_id, course, progress):
-
-    course_id = course['course_id']
-
-    total = int(
-        progress['total_assignments'] or 0
-    )
-
-    completed = int(
-        progress['completed_assignments'] or 0
-    )
-
-    pending = int(
-        progress['pending_assignments'] or 0
-    )
-
-    percentage = float(
-        progress['completion_percentage'] or 0
-    )
-
-    color = course.get('color') or '#2563EB'
-
-    if not re.fullmatch(r'#[0-9a-fA-F]{6}', color):
-        color = '#2563EB'
-
-    with st.container(border=True):
-
-        st.markdown(
-            f"<span style='color:{color};'>"
-            "&#9679;</span>",
-            unsafe_allow_html=True
-        )
-
-        st.subheader(course['course_name'])
-
-        st.caption(
-            f"Status: {course['status']}"
-        )
-
-        if course.get('instructor'):
-
-            st.text(
-                f"Instructor: {course['instructor']}"
-            )
-
-        if course.get('description'):
-
-            st.text(course['description'])
-
-        start = course.get('start_date')
-        end = course.get('end_date')
-
-        st.caption(
-            f"Start: {start or 'Not specified'} | "
-            f"End: {end or 'Not specified'}"
-        )
-
-        col1, col2, col3 = st.columns(3)
-
-        col1.metric('Assignments', total)
-        col2.metric('Completed', completed)
-        col3.metric('Pending', pending)
-
-        st.progress(
-            max(0.0, min(percentage / 100, 1.0))
-        )
-
-        st.caption(
-            f'Course completion: {percentage:.2f}%'
-        )
-
-        with st.expander('View Assignments'):
-
-            show_assignments(user_id, course_id)
-
-        if course['status'] == 'Active':
-
-            with st.expander('Edit Course'):
-
-                course_form(user_id, course)
-
-            archive_action(user_id, course, progress)
-
-        else:
-
-            if course.get('archived_at'):
-
-                st.caption(
-                    f"Archived (UTC): "
-                    f"{course['archived_at']}"
-                )
-        if course['status'] == 'Archived':
-
-            restore_action(
-                user_id,
-                course,
-                progress
-            )
-
-        show_course_activity(
-            user_id,
-            course['course_id']
-        )
-        delete_action(
-            user_id,
-            course,
-            total
-        )
-
-
-# -------------------------------------------
-# 7. COURSES PAGE CONTENT
-# FR-007 to FR-012
-# BR-001, BR-009, BR-011, BR-013
-# -------------------------------------------
-
-def _render_courses(user_id):
-
-    st.header('Courses')
-
-    st.caption(
-        'Manage your courses, assignments '
-        'and academic progress.'
-    )
-
-    message = st.session_state.pop(
-        f'courses_message_{user_id}',
-        None
-    )
-
-    if message:
-
-        st.success(message)
-
-    try:
-
-        courses = get_courses(user_id)
-
-        progress_records = get_course_progress(
-            user_id
-        )
-
-    except Error:
-
-        show_database_error()
-        return
-
-    progress_by_id = {
-        row['course_id']: row
-        for row in progress_records
-    }
-
-    active_courses = [
-        course for course in courses
-        if course['status'] == 'Active'
-    ]
-
-    archived_courses = [
-        course for course in courses
-        if course['status'] == 'Archived'
-    ]
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric('Total Courses', len(courses))
-    col2.metric('Active', len(active_courses))
-    col3.metric('Archived', len(archived_courses))
-
-    with st.expander(
-        'Add a New Course',
-        expanded=not courses
-    ):
-
-        course_form(user_id)
-
-    search = st.text_input(
-        'Search Courses',
-        key=f'course_search_{user_id}'
-    ).strip().lower()
-
-    active_tab, archived_tab = st.tabs([
-        f'Active ({len(active_courses)})',
-        f'Archived ({len(archived_courses)})'
-    ])
-
-    for tab, course_list, empty_message in (
-        (
-            active_tab,
-            active_courses,
-            'No active courses. Add a course to begin.'
-        ),
-        (
-            archived_tab,
-            archived_courses,
-            'No archived courses.'
-        )
-    ):
-
-        with tab:
-
-            filtered_courses = [
-                course for course in course_list
-                if search in course['course_name'].lower()
-            ]
-
-            if not filtered_courses:
-
-                st.info(
-                    'No matching courses.'
-                    if search else empty_message
-                )
-
-            for course in filtered_courses:
-
-                course_id = course['course_id']
-
-                progress = progress_by_id.get(course_id)
-
-                if progress is None:
-
-                    st.warning(
-                        'Course information has changed. '
-                        'Refresh the page.'
-                    )
-
-                    continue
-
-                show_course(
-                    user_id,
-                    course,
-                    progress
-                )
-
-
-# -------------------------------------------
-# 8. TEAM INTEGRATION ENTRY POINT
-# BR-001 - Authenticated user access
-# -------------------------------------------
 
 def render():
-
-    from modules.auth.session import require_user
-
     user_id = require_user()
+    st.header('Courses')
+    st.caption('Manage your courses, assignments and academic progress.')
+    show_saved_message()
 
-    _render_courses(user_id)
+    try:
+        courses = get_courses(user_id)
+    except Error as error:
+        show_database_error(error)
+        return
+
+    active = [course for course in courses if course['status'] == 'Active']
+    archived = [course for course in courses if course['status'] == 'Archived']
+
+    col1, col2, col3 = st.columns(3)
+    col1.metric('Total Courses', len(courses))
+    col2.metric('Active', len(active))
+    col3.metric('Archived', len(archived))
+
+    with st.expander('Add a New Course', expanded=not courses):
+        course_form(user_id)
+
+    search = st.text_input('Search Courses', key='course_search').strip().lower()
+    active_tab, archived_tab = st.tabs([f'Active ({len(active)})', f'Archived ({len(archived)})'])
+    with active_tab:
+        show_courses(user_id, active, search, 'No active courses. Add a course to begin.')
+    with archived_tab:
+        show_courses(user_id, archived, search, 'No archived courses.')
+
+
+def show_courses(user_id, courses, search, empty_message):
+    """Show the courses whose name contains the search text."""
+    matches = [course for course in courses if search in course['course_name'].lower()]
+    if not matches:
+        st.info('No matching courses.' if search else empty_message)
+    for course in matches:
+        show_course(user_id, course)
+
+
+def show_course(user_id, course):
+    """One course: its details and progress, then everything the student can do with it."""
+    with st.container(border=True):
+        st.markdown(f"<h3><span style='color: {course_color(course['color'])}'>&#9679;</span> "
+                    f"{escape(course['course_name'])}</h3>", unsafe_allow_html=True)
+        st.caption(f"Status: {course['status']}")
+        if course['instructor']:
+            st.text(f"Instructor: {course['instructor']}")
+        if course['description']:
+            st.text(course['description'])
+        st.caption(f"Start: {course['start_date'] or 'Not specified'} | "
+                   f"End: {course['end_date'] or 'Not specified'}")
+
+        col1, col2, col3 = st.columns(3)
+        col1.metric('Assignments', course['total_assignments'])
+        col2.metric('Completed', course['completed_assignments'])
+        col3.metric('Pending', course['pending_assignments'])
+        st.progress(course['progress_percent'] / 100)
+        st.caption(f"Course completion: {course['progress_percent']}%")
+
+        with st.expander('View Assignments'):
+            show_assignments(user_id, course['course_id'])
+        if course['status'] == 'Active':
+            with st.expander('Edit Course'):
+                course_form(user_id, course)
+            with st.expander('Archive Course'):
+                status_form(user_id, course, 'Archive')
+        else:
+            st.caption(f"Archived (UTC): {course['archived_at']}")
+            with st.expander('Restore Course'):
+                status_form(user_id, course, 'Restore')
+        with st.expander('Course Activity'):
+            show_activity(user_id, course['course_id'])
+
+        # Only an empty course can be deleted (BR-011).
+        if course['total_assignments'] == 0:
+            with st.expander('Delete Course'):
+                delete_form(user_id, course['course_id'])
+
+
+def course_form(user_id, course=None):
+    """The form to add a course, or to edit one if a course is given (FR-007, FR-009)."""
+    editing = course is not None
+    course = course or {}
+    key = f"course_{course.get('course_id', 'new')}_{form_version()}"
+
+    with st.form(key):
+        name = st.text_input('Course Name *', course.get('course_name', ''), max_chars=100,
+                             key=f'{key}_name')
+        instructor = st.text_input('Instructor', course.get('instructor') or '', max_chars=100,
+                                   key=f'{key}_instructor')
+        description = st.text_area('Description', course.get('description') or '',
+                                   key=f'{key}_description')
+        col1, col2 = st.columns(2)
+        start_date = col1.date_input('Start Date', course.get('start_date'), key=f'{key}_start')
+        end_date = col2.date_input('End Date', course.get('end_date'), key=f'{key}_end')
+        color = st.color_picker('Course Color', course.get('color') or '#2563EB', key=f'{key}_color')
+        submitted = st.form_submit_button('Save Changes' if editing else 'Add Course')
+
+    if submitted:
+        values = (name, instructor, description, start_date, end_date, color)
+        with show_errors():
+            if editing:
+                update_course(user_id, course['course_id'], *values)
+                save_message('Course updated successfully.')
+            else:
+                add_course(user_id, *values)
+                save_message('Course added successfully.')
+
+
+def show_assignments(user_id, course_id):
+    """A table of the course's assignments (FR-011)."""
+    try:
+        assignments = get_course_assignments(user_id, course_id)
+    except Error as error:
+        show_database_error(error)
+        return
+    if not assignments:
+        st.info('There are no assignments for this course.')
+        return
+
+    table = pd.DataFrame([{
+        'Assignment': assignment['title'],
+        'Type': assignment['assignment_type'],
+        'Due Date': assignment['due_date'],
+        'Estimated Hours': assignment['estimated_hours'],
+        'Priority': assignment['priority'],
+        'Status': assignment['status'],
+    } for assignment in assignments])
+    styled_table = (table.style
+                    .map(lambda status: STATUS_STYLES[status], subset=['Status'])
+                    .map(lambda priority: f'color: {PRIORITY_COLORS[priority]}; font-weight: bold',
+                         subset=['Priority'])
+                    .format({'Estimated Hours': '{:g}'}))
+    st.dataframe(styled_table, hide_index=True)
+
+
+def status_form(user_id, course, action):
+    """Archive or restore a course. The action is 'Archive' or 'Restore' (FR-012, BR-013)."""
+    key = f"{action}_{course['course_id']}_{form_version()}"
+    if action == 'Archive':
+        doing = 'archiving'
+        reasons, explanation_required_for = ARCHIVE_REASONS, ARCHIVE_EXPLANATION_REQUIRED
+        st.info('Archiving this course removes its assignments from your active workload and makes '
+                'them read-only. Your assignments and progress are kept.')
+        agreement = ('I understand that archiving this course will remove its assignments from my '
+                     'active workload and make them read-only.')
+        success = 'Course archived successfully.'
+    else:
+        doing = 'restoring'
+        reasons, explanation_required_for = RESTORE_REASONS, RESTORE_EXPLANATION_REQUIRED
+        st.warning('Deadlines and estimated hours will stay the same, and the assignments will count '
+                   'toward your workload again. Review them after restoring the course.')
+        agreement = ('I understand that restoring this course will return its assignments to my '
+                     'active workload.')
+        success = 'Course restored successfully. Please review assignment deadlines and workload.'
+
+    reason = st.selectbox(f'Reason for {doing} *', reasons, index=None,
+                          placeholder=f'Select a reason for {doing}', key=f'{key}_reason')
+    explanation_required = reason in explanation_required_for
+    explanation = st.text_area(
+        'Additional explanation *' if explanation_required else 'Additional explanation (optional)',
+        placeholder='Provide additional information.', max_chars=2000, key=f'{key}_explanation')
+    explanation_missing = explanation_required and not explanation.strip()
+    if explanation_missing:
+        st.caption('An explanation is required for the selected reason.')
+
+    unfinished = reason == 'Course Completed' and course['pending_assignments'] > 0
+    if unfinished:
+        st.error(f"This course has {course['pending_assignments']} unfinished assignment(s). "
+                 'Complete them first, or select another reason.')
+
+    agreed = st.checkbox(agreement, key=f'{key}_agreed')
+    ready = reason is not None and agreed and not explanation_missing and not unfinished
+
+    # The first button asks for confirmation. Changing any answer afterwards cancels it.
+    answers = (reason, explanation, agreed)
+    confirming_key = f'{key}_confirming'
+    if not ready or st.session_state.get(confirming_key) != answers:
+        if st.button(f'{action} Course', disabled=not ready, key=f'{key}_button'):
+            st.session_state[confirming_key] = answers
+            st.rerun()
+        return
+
+    st.warning(f'Are you sure you want to {action.lower()} this course?')
+    col1, col2 = st.columns(2)
+    if col1.button('Cancel', key=f'{key}_cancel'):
+        del st.session_state[confirming_key]
+        st.rerun()
+    if col2.button(f'Confirm {action}', type='primary', key=f'{key}_confirm'):
+        with show_errors():
+            change_course_status(user_id, course['course_id'], action, reason, explanation)
+            save_message(success)
+
+
+def show_activity(user_id, course_id):
+    """The course's history: each time it was archived or restored."""
+    try:
+        events = get_course_activity(user_id, course_id)
+    except Error as error:
+        show_database_error(error)
+        return
+    if not events:
+        st.info('No course activity has been recorded yet.')
+
+    for event in events:
+        with st.container(border=True):
+            if event['event_type'] == 'Archive':
+                show_banner('Archived', background='#F0F1F3', color='#4B5563')
+            else:
+                show_banner('Restored', background='#E7F5EC', color='#15803D')
+            st.write('Reason:', event['reason'])
+            st.caption('Explanation')
+            st.text(event['explanation'] or 'Not provided')
+            st.caption(f"Date (UTC): {event['event_at']:%b %d, %Y %H:%M:%S}")
+
+            col1, col2, col3, col4 = st.columns(4)
+            col1.metric('Assignments', event['total_assignments'])
+            col2.metric('Completed', event['completed_assignments'])
+            col3.metric('Pending', event['pending_assignments'])
+            col4.metric('Progress', f"{event['completion_percentage']:g}%")
+            st.caption('Academic progress at the time of this activity.')
+
+
+def delete_form(user_id, course_id):
+    """Delete an empty course after a confirmation (FR-010)."""
+    st.warning('Deleting this course permanently removes the course record.')
+    confirmed = st.checkbox('Confirm permanent deletion', key=f'delete_confirm_{course_id}')
+    if st.button('Delete', key=f'delete_{course_id}', disabled=not confirmed):
+        with show_errors():
+            delete_course(user_id, course_id)
+            save_message('Course deleted successfully.')
