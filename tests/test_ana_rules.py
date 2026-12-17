@@ -17,7 +17,6 @@ from modules.courses.courses_service import (
 )
 
 from modules.assignments.assignments_service import (
-    calculate_urgency,
     PRIORITIES,
     STATUSES
 )
@@ -29,6 +28,8 @@ from modules.courses.course_status_service import (
     RESTORE_EXPLANATION_REQUIRED,
     calculate_progress_snapshot
 )
+
+from utils.dates import urgency
 
 
 # -------------------------------------------
@@ -181,7 +182,7 @@ class UrgencyRules(unittest.TestCase):
                 )
 
                 self.assertEqual(
-                    calculate_urgency(
+                    urgency(
                         deadline,
                         'Not Started',
                         self.today
@@ -192,7 +193,7 @@ class UrgencyRules(unittest.TestCase):
     def test_in_progress_overdue(self):
 
         self.assertEqual(
-            calculate_urgency(
+            urgency(
                 self.today - timedelta(days=1),
                 'In Progress',
                 self.today
@@ -207,7 +208,7 @@ class UrgencyRules(unittest.TestCase):
             with self.subTest(offset=offset):
 
                 self.assertEqual(
-                    calculate_urgency(
+                    urgency(
                         self.today + timedelta(days=offset),
                         'Completed',
                         self.today

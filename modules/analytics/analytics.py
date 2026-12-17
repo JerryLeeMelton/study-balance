@@ -10,6 +10,7 @@ from modules.analytics import charts
 from modules.analytics.analytics_service import (course_progress, hours_by_course,
                                                  overall_progress, weekly_workload)
 from modules.auth.session import logout, require_user
+from utils.display import show_database_error
 
 
 def render():
@@ -26,8 +27,8 @@ def render():
         courses = course_progress(user_id)
         show_workload(workload, hours_by_course(user_id), courses)
         show_progress(progress, courses)
-    except Error:
-        st.error('Could not load analytics data.')
+    except Error as error:
+        show_database_error(error)
 
 
 def show_workload(workload, course_hours, courses):

@@ -1,72 +1,60 @@
-from datetime import datetime, date, timedelta
-from zoneinfo import ZoneInfo
+"""Reads assignments for the Calendar page and works out which dates to show."""
+from datetime import date, timedelta
+
 from database.connection import query
 
-def local_today(zone):
-    return datetime.now(ZoneInfo(zone)).date()
+# Every assignment with its course and type. Always filtered by user_id (BR-001).
+SELECT_ASSIGNMENTS = '''
+    SELECT a.*, c.course_name, c.color, t.name AS assignment_type
+    FROM assignments a
+    JOIN courses c ON c.course_id = a.course_id
+    JOIN assignment_types t ON t.type_id = a.type_id
+    WHERE c.user_id = %s'''
 
-def urgency(due, status, today):
-    if status == 'Completed': return 'Completed'
-    days = (due-today).days
-    if days < 0: return 'Overdue'
-    if days == 0: return 'Critical'
-    if days <= 2: return 'Urgent'
-    if days <= 7: return 'Upcoming'
-    return 'Normal'
 
 def month_bounds(year, month):
-    return date(year,month,1), date(year+1,1,1) if month == 12 else date(year,month+1,1)
+    """The first day of the month, and the first day of the next month."""
+    return date(year, month, 1), date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)
+
 
 def period_bounds(anchor, view):
-    """Return inclusive start and exclusive end for the selected period."""
+    """The first day of the Month or Week containing a date, and the first day of the next one."""
     if view == 'Month':
         return month_bounds(anchor.year, anchor.month)
-    if view == 'Week':
-        start = anchor - timedelta(days=anchor.weekday())
-        return start, start + timedelta(days=7)
-    raise ValueError('Unknown calendar view')
+    monday = anchor - timedelta(days=anchor.weekday())
+    return monday, monday + timedelta(days=7)
 
 
-def move_period(anchor, view, direction):
-    start, end = period_bounds(anchor, view)
-    if direction == 1:
-        return end
-    if direction == -1:
-        return period_bounds(start - timedelta(days=1), view)[0]
-    raise ValueError('Direction must be -1 or 1')
+def previous_period(anchor, view):
+    """The first day of the month or week before."""
+    start = period_bounds(anchor, view)[0]
+    return period_bounds(start - timedelta(days=1), view)[0]
 
 
-def group_events(rows):
-    by_day = {}
-    for row in rows:
-        by_day.setdefault(row['due_date'], []).append(row)
-    return by_day
-
-
-def courses(user_id):
-    return query('SELECT course_id,course_name FROM courses WHERE user_id=%s ORDER BY course_name', (user_id,))
-
-BASE = '''SELECT a.assignment_id,a.title,a.description,a.due_date,a.status,a.priority,a.estimated_hours,a.notes,
-          c.course_name,c.color,c.course_id,t.name AS assignment_type
-          FROM assignments a JOIN courses c ON c.course_id=a.course_id
-          JOIN assignment_types t ON t.type_id=a.type_id WHERE c.user_id=%s'''
-
-def events(user_id, year, month, course_id=None):
-    start,end = month_bounds(year,month)
-    return events_in_range(user_id, start, end, course_id)
-
-def events_in_range(user_id, start, end, course_id=None):
-    if start >= end:
-        raise ValueError('End must be after start')
-    sql = BASE + ' AND a.due_date >= %s AND a.due_date < %s'
-    params = (user_id,start,end)
+def get_events(user_id, start, end, course_id=None):
+    """Assignments due from start up to, but not including, end (FR-030, FR-033)."""
+    sql = SELECT_ASSIGNMENTS + ' AND a.due_date >= %s AND a.due_date < %s'
+    params = [user_id, start, end]
     if course_id is not None:
-        sql += ' AND c.course_id=%s'; params += (course_id,)
-    return query(sql+' ORDER BY a.due_date,a.assignment_id',params)
+        sql += ' AND c.course_id = %s'
+        params.append(course_id)
+    return query(sql + ' ORDER BY a.due_date, a.assignment_id', params)
 
-def upcoming(user_id,today,course_id=None):
-    sql = BASE + " AND a.due_date >= %s AND a.status <> 'Completed'"
-    params = (user_id,today)
+
+def get_upcoming(user_id, today, course_id=None):
+    """Unfinished assignments in active courses, due today or later (FR-032)."""
+    sql = SELECT_ASSIGNMENTS + '''
+        AND a.due_date >= %s AND a.status <> 'Completed' AND c.status = 'Active' '''
+    params = [user_id, today]
     if course_id is not None:
-        sql += ' AND c.course_id=%s'; params += (course_id,)
-    return query(sql+' ORDER BY a.due_date,a.assignment_id',params)
+        sql += ' AND c.course_id = %s'
+        params.append(course_id)
+    return query(sql + ' ORDER BY a.due_date, a.assignment_id', params)
+
+
+def group_by_day(assignments):
+    """Return {due date: [assignments due that day]}."""
+    days = {}
+    for assignment in assignments:
+        days.setdefault(assignment['due_date'], []).append(assignment)
+    return days
