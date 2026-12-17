@@ -112,6 +112,7 @@ python -m unittest discover -s tests
 Use these instead of writing your own, so every page looks and behaves the same:
 
 - `utils/display.py`: success messages, error messages, course colors and colored banners.
+- `utils/navigation.py`: `go_to_page`, for a button that opens another page.
 - `utils/dates.py`: today's date in the student's time zone, and how urgent an assignment is.
 
 ## Notes on the login, profile and calendar modules
@@ -132,6 +133,17 @@ Use these instead of writing your own, so every page looks and behaves the same:
 - Calendar month and course filter work; overdue red, completed not overdue, click deadline for details; upcoming list excludes completed/past assignments.
 - Register a second user; verify no first-user courses or assignments appear. Test direct calls with second user's ID and first user's course ID: result must be empty.
 - Check December to January boundaries and timezone date around midnight.
+
+## Notes on the dashboard page
+
+The Dashboard is the first page after logging in. It's in `modules/dashboard/` and follows the Dashboard wireframe (FR-049 to FR-055):
+
+- `dashboard.py` lays out the page: this week's workload, the totals, what is due next, then progress.
+- `dashboard_service.py` reads the unfinished assignments from the view `v_assignment_urgency` and sorts them into priority tasks, overdue and upcoming.
+- The totals and the progress chart reuse the Analytics page's functions, so both pages always show the same figures.
+- **New assignment** opens the form from the Assignments page in a pop-up.
+
+The totals include archived courses, like the Analytics page. The workload and the lists only count active courses, so the Overdue total can be higher than the number of assignments in the Overdue list.
 
 ## Notes on the analytics page
 

@@ -2,10 +2,12 @@ import streamlit as st
 from modules.auth.session import current_user_id, logout
 from modules.auth import login, registration
 from modules.profile import profile
+from modules.dashboard import dashboard
 from modules.calendar import calendar
 from modules.analytics import analytics
 from modules.courses import courses
 from modules.assignments import assignments
+from utils.navigation import PAGE_KEY, go_to_page
 
 st.set_page_config(page_title='StudyBalance', layout='wide')
 
@@ -27,6 +29,7 @@ pages = {
     'Login': login,
     'Registration': registration
 } if uid is None else {
+    'Dashboard': dashboard,
     'Courses': courses,
     'Assignments': assignments,
     'Calendar': calendar,
@@ -36,18 +39,16 @@ pages = {
 icons = {
     'Login': '→',
     'Registration': '+',
+    'Dashboard': '🏠',
     'Courses': '📚',
     'Assignments': '☷',
     'Calendar': '▦',
     'Analytics': '📊',
     'Profile': '◉'
 }
-state_key = 'studybalance_page'
-if st.session_state.get(state_key) not in pages:
-    st.session_state[state_key] = 'Login' if uid is None else 'Profile'
-
-def navigate(page):
-    st.session_state[state_key] = page
+# Start on the Dashboard after logging in.
+if st.session_state.get(PAGE_KEY) not in pages:
+    st.session_state[PAGE_KEY] = 'Login' if uid is None else 'Dashboard'
 
 with st.sidebar:
     st.subheader('StudyBalance', anchor=False)
@@ -59,11 +60,11 @@ with st.sidebar:
             st.divider()
             st.caption('ACCOUNT')
         st.button(f'{icons[page]}  {page}', key=f'nav_{page}',
-                  type='primary' if st.session_state[state_key] == page else 'secondary',
-                  width='stretch', on_click=navigate, args=(page,))
+                  type='primary' if st.session_state[PAGE_KEY] == page else 'secondary',
+                  width='stretch', on_click=go_to_page, args=(page,))
     if uid is not None:
         st.divider()
         if st.button('↪  Log out', key='nav_logout', width='stretch'):
             logout()
 
-pages[st.session_state[state_key]].render()
+pages[st.session_state[PAGE_KEY]].render()

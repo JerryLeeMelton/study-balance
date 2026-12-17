@@ -64,6 +64,11 @@ def course_color(color):
     return color if re.fullmatch(r'#[0-9a-fA-F]{6}', color or '') else '#64748B'
 
 
+def plain_text(text):
+    """Stop symbols like * and # in text typed by users from being read as Markdown formatting."""
+    return re.sub(r'([^\w\s]|_)', r'\\\1', text)
+
+
 def show_banner(text, background, color):
     """Show a short line of our own text in a colored box. Don't pass in text typed by users."""
     st.markdown(f'<div style="background-color: {background}; color: {color}; padding: 12px 16px; '
