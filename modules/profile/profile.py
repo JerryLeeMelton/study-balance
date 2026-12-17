@@ -1,3 +1,4 @@
+"""The Profile page, where a student can change their details."""
 import streamlit as st
 from mysql.connector import Error, errorcode
 from modules.auth.session import require_user, logout
@@ -7,11 +8,13 @@ from utils.display import show_database_error
 from utils.timezones import get_timezones
 
 def render():
+    """Show the student's details in a form, and save any changes."""
     uid = require_user()
     st.header('Profile')
 
     try:
         user = get_profile(uid)
+        # Log out if the account no longer exists.
         if user is None:
             logout()
         timezones = get_timezones()
@@ -28,6 +31,7 @@ def render():
     except ValueError as e:
         st.error(str(e))
     except Error as e:
+        # ER_DUP_ENTRY means another account already uses this email.
         if e.errno == errorcode.ER_DUP_ENTRY:
             st.error('Email already registered.')
         else:

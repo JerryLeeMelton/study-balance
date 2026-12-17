@@ -27,6 +27,7 @@ STATUS_STYLES = {
 
 
 def render():
+    """The whole page: totals, the form to add a course, then the courses in two tabs."""
     user_id = require_user()
     st.header('Courses')
     st.caption('Manage your courses, assignments and academic progress.')
@@ -112,6 +113,7 @@ def course_form(user_id, course=None):
     course = course or {}
     key = f"course_{course.get('course_id', 'new')}_{form_version()}"
 
+    # Editing starts with the course's current details. Adding starts with a blank form.
     with st.form(key):
         name = st.text_input('Course Name *', course.get('course_name', ''), max_chars=100,
                              key=f'{key}_name')
@@ -125,6 +127,7 @@ def course_form(user_id, course=None):
         color = st.color_picker('Course Color', course.get('color') or '#2563EB', key=f'{key}_color')
         submitted = st.form_submit_button('Save Changes' if editing else 'Add Course')
 
+    # Save the course. show_errors() shows a message if something isn't valid.
     if submitted:
         values = (name, instructor, description, start_date, end_date, color)
         with show_errors():
@@ -155,6 +158,7 @@ def show_assignments(user_id, course_id):
         'Priority': assignment['priority'],
         'Status': assignment['status'],
     } for assignment in assignments])
+    # Color the Status and Priority columns.
     styled_table = (table.style
                     .map(lambda status: STATUS_STYLES[status], subset=['Status'])
                     .map(lambda priority: f'color: {PRIORITY_COLORS[priority]}; font-weight: bold',
@@ -166,6 +170,7 @@ def show_assignments(user_id, course_id):
 def status_form(user_id, course, action):
     """Archive or restore a course. The action is 'Archive' or 'Restore' (FR-012, BR-013)."""
     key = f"{action}_{course['course_id']}_{form_version()}"
+    # The wording and the list of reasons depend on the action.
     if action == 'Archive':
         doing = 'archiving'
         reasons, explanation_required_for = ARCHIVE_REASONS, ARCHIVE_EXPLANATION_REQUIRED
@@ -183,6 +188,7 @@ def status_form(user_id, course, action):
                      'active workload.')
         success = 'Course restored successfully. Please review assignment deadlines and workload.'
 
+    # Ask for a reason. Some reasons also need an explanation.
     reason = st.selectbox(f'Reason for {doing} *', reasons, index=None,
                           placeholder=f'Select a reason for {doing}', key=f'{key}_reason')
     explanation_required = reason in explanation_required_for
@@ -193,11 +199,13 @@ def status_form(user_id, course, action):
     if explanation_missing:
         st.caption('An explanation is required for the selected reason.')
 
+    # A course with unfinished work can't be archived as completed.
     unfinished = reason == 'Course Completed' and course['pending_assignments'] > 0
     if unfinished:
         st.error(f"This course has {course['pending_assignments']} unfinished assignment(s). "
                  'Complete them first, or select another reason.')
 
+    # The button only works once everything is filled in and the box is checked.
     agreed = st.checkbox(agreement, key=f'{key}_agreed')
     ready = reason is not None and agreed and not explanation_missing and not unfinished
 
@@ -210,6 +218,7 @@ def status_form(user_id, course, action):
             st.rerun()
         return
 
+    # The second step: confirm or cancel.
     st.warning(f'Are you sure you want to {action.lower()} this course?')
     col1, col2 = st.columns(2)
     if col1.button('Cancel', key=f'{key}_cancel'):

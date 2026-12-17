@@ -20,11 +20,13 @@ from utils.dates import local_today
 from utils.display import plain_text, show_database_error, show_errors, show_saved_message
 from utils.navigation import go_to_page
 
+# The color of each urgency in the Priority tasks table.
 URGENCY_COLORS = {'Overdue': 'red', 'Critical': 'red', 'Urgent': 'orange', 'Upcoming': 'blue',
                   'Normal': 'gray'}
 
 
 def render():
+    """Load the student's figures and assignments, then show each section of the page."""
     user_id = require_user()
     title, button = st.columns([3, 1], vertical_alignment='center')
     title.header('Dashboard')
@@ -35,6 +37,7 @@ def render():
     try:
         workload = weekly_workload(user_id)
         progress = overall_progress(user_id)
+        # Log out if the account no longer exists.
         if workload is None or progress is None:
             logout()
         courses = course_progress(user_id)
@@ -57,6 +60,7 @@ def render():
 def show_new_assignment(user_id):
     """The form from the Assignments page, in a pop-up (FR-055)."""
     with show_errors():
+        # The form needs today's date, the active courses and the assignment types.
         today = local_today(get_profile(user_id)['time_zone'])
         courses = {course['course_id']: course['course_name'] for course in get_courses(user_id)
                    if course['status'] == 'Active'}

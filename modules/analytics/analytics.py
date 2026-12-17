@@ -14,6 +14,7 @@ from utils.display import show_database_error
 
 
 def render():
+    """Load the student's figures, then show the two sections of the page."""
     user_id = require_user()
     st.header('Analytics')
 
@@ -22,6 +23,7 @@ def render():
     try:
         workload = weekly_workload(user_id)
         progress = overall_progress(user_id)
+        # Log out if the account no longer exists.
         if workload is None or progress is None:
             logout()
         courses = course_progress(user_id)
@@ -48,6 +50,7 @@ def show_workload(workload, course_hours, courses):
                       if course['course_status'] == 'Active')
         capacity = workload['daily_study_capacity']
 
+        # Five boxes with this week's main figures.
         open_items, required, available, extra, level = st.columns(5)
         open_items.metric('Open items', workload['open_items'], border=True,
                           delta=f'{overdue} overdue', delta_color='off', delta_arrow='off')

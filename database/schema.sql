@@ -15,8 +15,16 @@
 
 -- -----------------------------------------------------------------------------
 -- Tables
+--
+-- Some words used below:
+--     PRIMARY KEY   the ID that identifies each row
+--     FOREIGN KEY   a link to a row in another table
+--     UNIQUE KEY    no two rows can have the same value
+--     KEY           makes searching by that column faster
+--     CHECK         a rule every row has to follow
 -- -----------------------------------------------------------------------------
 
+-- One row per student account.
 CREATE TABLE users (
     user_id              INT           NOT NULL AUTO_INCREMENT,
     first_name           VARCHAR(50)   NOT NULL,
@@ -33,6 +41,7 @@ CREATE TABLE users (
     CONSTRAINT chk_users_capacity CHECK (daily_study_capacity > 0 AND daily_study_capacity <= 24)
 );
 
+-- One row per course. Each course belongs to one student.
 CREATE TABLE courses (
     course_id    INT           NOT NULL AUTO_INCREMENT,
     user_id      INT           NOT NULL,
@@ -54,6 +63,7 @@ CREATE TABLE courses (
     CONSTRAINT chk_courses_dates CHECK (end_date IS NULL OR start_date IS NULL OR end_date >= start_date)
 );
 
+-- The kinds of assignment, such as Homework or Quiz. The list is filled in below.
 CREATE TABLE assignment_types (
     type_id      TINYINT       NOT NULL,
     name         VARCHAR(30)   NOT NULL,
@@ -63,6 +73,7 @@ CREATE TABLE assignment_types (
     UNIQUE KEY uq_assignment_types_name (name)
 );
 
+-- One row per assignment. Each assignment belongs to one course.
 CREATE TABLE assignments (
     assignment_id    INT           NOT NULL AUTO_INCREMENT,
     course_id        INT           NOT NULL,

@@ -1,3 +1,4 @@
+# The app's colors and font.
 [theme]
 base = "light"
 primaryColor = "#4F46E5"

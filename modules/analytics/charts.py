@@ -6,11 +6,17 @@ it in, so these functions never talk to the database.
 To swap in a different chart, replace the body of the function and keep its
 name and its input. Altair comes with Streamlit, but any chart that Streamlit
 can show works here too (for example st.bar_chart, st.pyplot or st.plotly_chart).
+
+Reading the chart code:
+    - Each chart is made of layers, such as bars and labels, joined with +.
+    - x and y say where things go, and tooltip is what shows when you point at them.
+    - After a column name, :Q means it holds numbers and :N means it holds names.
 """
 import altair as alt
 import pandas as pd
 import streamlit as st
 
+# The colors used in the charts.
 BLUE = '#257de0'
 AMBER = '#f2a600'
 GRAY = '#d9dce0'
@@ -46,6 +52,7 @@ def show_workload_level(workload_percent, workload_level):
                    axis=alt.Axis(values=[0, 50, 80, 100, 150]))
     y_axis = alt.Y('row:N', title=None, sort=['Workload levels', 'Your workload'])
 
+    # Top row: the four levels and their names. Bottom row: the student's bar and its label.
     level_bars = alt.Chart(pd.DataFrame(levels)).mark_bar(color=GRAY, size=24, cornerRadius=4).encode(
         x=x_axis, x2='end:Q', y=y_axis, tooltip=['Level', 'Range'])
     level_names = alt.Chart(pd.DataFrame(levels)).mark_text(
@@ -73,6 +80,7 @@ def show_hours_by_course(courses):
                  alt.Tooltip('label:N', title='Required'),
                  alt.Tooltip('open_items:Q', title='Open items')],
     )
+    # Write the hours at the end of each bar.
     labels = bars.mark_text(align='left', dx=6, fontSize=12).encode(text='label:N')
 
     st.altair_chart((bars + labels).properties(height=alt.Step(36)))
@@ -102,6 +110,7 @@ def show_status_bar(progress):
                         legend=alt.Legend(title=None, orient='bottom')),
         tooltip=['Status', 'Assignments'],
     )
+    # Write the number of assignments inside each part.
     counts = alt.Chart(pd.DataFrame(rows)).mark_text(align='left', dx=8, fontSize=13,
                                                      fontWeight='bold').encode(
         x='start:Q',
@@ -132,6 +141,7 @@ def show_course_progress(courses):
                alt.Tooltip('overdue_assignments:Q', title='Overdue'),
                alt.Tooltip('progress_percent:Q', title='Progress (%)')]
 
+    # A gray bar for the full 100%, a blue bar on top for what's done, and a label at the end.
     track = base.mark_bar(color=GRAY, size=14, cornerRadius=4).encode(
         x=alt.X('full:Q', scale=x_scale, title='Assignments completed (%)',
                 axis=alt.Axis(values=[0, 25, 50, 75, 100])),

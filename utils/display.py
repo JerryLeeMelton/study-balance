@@ -27,6 +27,7 @@ def show_database_error(error):
         st.error('A database error occurred. Check that MySQL is running, then refresh the page.')
 
 
+# @contextmanager is what lets show_errors() be used in a "with" line.
 @contextmanager
 def show_errors():
     """Show a message on the page if the code inside `with show_errors():` fails.

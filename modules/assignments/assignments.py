@@ -26,10 +26,12 @@ URGENCY_BANNERS = {
     'Normal': ('Normal - more than 7 days remaining.', '#E8F1FC', '#1D4ED8'),
     'Completed': ('Completed - assignment completed.', '#E7F5EC', '#15803D'),
 }
+# The text color for each status.
 STATUS_COLORS = {'Not Started': 'gray', 'In Progress': 'blue', 'Completed': 'green'}
 
 
 def render():
+    """The whole page: totals, the form to add an assignment, the filters, then the assignments."""
     user_id = require_user()
     st.header('Assignments')
     st.caption('Manage assignments, deadlines, priorities and academic progress.')
@@ -37,6 +39,7 @@ def render():
 
     try:
         profile = get_profile(user_id)
+        # Log out if the account no longer exists.
         if profile is None:
             logout()
         today = local_today(profile['time_zone'])
@@ -57,6 +60,7 @@ def render():
     with st.expander('Add a New Assignment', expanded=not active_assignments):
         assignment_form(user_id, active_courses, types, today)
 
+    # Narrow down the list with the search box and filters.
     st.subheader('Search and Filter')
     search = st.text_input('Search Assignments', placeholder='Search by assignment title',
                            key='assignment_search')
@@ -66,6 +70,7 @@ def render():
     matches = show_filters(assignments, search, all_courses if include_archived else active_courses,
                            types)
 
+    # Show the matching assignments, or explain why there are none.
     st.divider()
     st.subheader(f'Assignments ({len(matches)})')
     if not courses:
@@ -91,6 +96,7 @@ def show_summary(assignments):
 
 def show_filters(assignments, search, courses, types):
     """Show the filter and sort options. Returns the matching assignments, in order."""
+    # In each filter, None stands for "All".
     courses = {None: 'All Courses', **courses}
     types = {None: 'All Types', **types}
 
@@ -136,6 +142,7 @@ def show_assignment(user_id, assignment, active_courses, types, today):
         with st.expander('Assignment Details'):
             show_details(assignment)
 
+        # Archived courses are read-only, so stop before the forms below.
         if assignment['course_status'] == 'Archived':
             show_banner('Archived course - assignments are read-only.', '#F0F1F3', '#4B5563')
             return
@@ -157,6 +164,7 @@ def show_details(assignment):
     st.text(assignment['notes'] or 'No personal notes provided.')
     st.divider()
 
+    # Show a date and time with a label above it.
     def show_time(column, label, time, if_empty=''):
         column.caption(f'{label} (UTC)')
         column.write(f'{time:%b %d, %Y %H:%M:%S}' if time else if_empty)
@@ -178,6 +186,7 @@ def assignment_form(user_id, courses, types, today, assignment=None):
         st.warning('No assignment types are available.')
         return
 
+    # Editing starts with the assignment's current details. Adding starts with these defaults.
     editing = assignment is not None
     assignment = assignment or {
         'assignment_id': 'new', 'title': '', 'course_id': next(iter(courses)),
@@ -208,6 +217,7 @@ def assignment_form(user_id, courses, types, today, assignment=None):
                              placeholder='Enter personal reminders or additional information.')
         submitted = st.form_submit_button('Save Changes' if editing else 'Add Assignment')
 
+    # Save the assignment. show_errors() shows a message if something isn't valid.
     if submitted:
         values = (course_id, type_id, title, description, due_date, hours, priority, status, notes)
         with show_errors():

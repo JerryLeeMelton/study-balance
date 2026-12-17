@@ -1,5 +1,6 @@
-streamlit>=1.55,<2
-mysql-connector-python>=9,<10
-argon2-cffi>=23,<26
-python-dotenv>=1,<2
-tzdata
+# The packages the app needs. Install them with: pip install -r requirements.txt
+streamlit>=1.55,<2  # the web pages
+mysql-connector-python>=9,<10  # talks to the MySQL database
+argon2-cffi>=23,<26  # protects passwords
+python-dotenv>=1,<2  # reads the .env file
+tzdata  # the list of time zones

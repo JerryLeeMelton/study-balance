@@ -15,6 +15,7 @@ from modules.courses.courses_service import get_courses
 from utils.dates import local_today, urgency
 from utils.display import course_color, show_database_error
 
+# Text colors in the assignment details pop-up.
 URGENCY_COLORS = {'Completed': 'green', 'Overdue': 'red', 'Critical': 'red', 'Urgent': 'orange'}
 PRIORITY_COLORS = {'High': 'red', 'Medium': 'orange', 'Low': 'green'}
 
@@ -23,16 +24,19 @@ YEARS_EACH_WAY = 5
 
 
 def render():
+    """The whole page: the toolbar, the calendar grid, then the upcoming deadlines."""
     user_id = require_user()
     st.header('Calendar')
     st.caption('Keep track of assignments and upcoming deadlines.')
 
     try:
         profile = get_profile(user_id)
+        # Log out if the account no longer exists.
         if profile is None:
             logout()
         today = local_today(profile['time_zone'])
         view, course_id, start, end = show_toolbar(today, get_courses(user_id))
+        # Clicking an assignment in the grid or in the upcoming list opens its details below.
         clicked = show_grid(get_events(user_id, start, end, course_id), view, start, end, today)
         clicked = show_upcoming(get_upcoming(user_id, today, course_id), today) or clicked
     except Error as error:
@@ -45,6 +49,7 @@ def render():
 
 
 def add_css(css):
+    """Add styling to the page."""
     st.markdown(f'<style>{css}</style>', unsafe_allow_html=True)
 
 
@@ -70,8 +75,10 @@ def show_toolbar(today, courses):
     course_id = course_col.selectbox('Course', list(names), format_func=names.get,
                                      label_visibility='collapsed', key='calendar_course')
 
+    # The earliest and latest dates the student can go to.
     first_date = date(today.year - YEARS_EACH_WAY, 1, 1)
     last_date = date(today.year + YEARS_EACH_WAY, 12, 31)
+    # The first time the page opens, show today.
     if 'calendar_date' not in st.session_state:
         st.session_state['calendar_date'] = today
     if 'picker_month' not in st.session_state:
@@ -102,6 +109,7 @@ def go_to(day):
 
 
 def show_current_month_in_picker():
+    """Set the date picker to the month shown in the calendar."""
     shown = st.session_state['calendar_date']
     st.session_state['picker_month'] = shown.month
     st.session_state['picker_year'] = shown.year
@@ -109,6 +117,7 @@ def show_current_month_in_picker():
 
 def move_picker(months):
     """Move the date picker forward or backward by a number of months."""
+    # Count everything in months, so that going past December also changes the year.
     month_count = st.session_state['picker_year'] * 12 + st.session_state['picker_month'] - 1 + months
     st.session_state['picker_year'] = month_count // 12
     st.session_state['picker_month'] = month_count % 12 + 1
@@ -166,6 +175,7 @@ def show_grid(assignments, view, start, end, today):
         for row in assignments))
     show_course_legend(assignments)
 
+    # The grid is a list of weeks, each with 7 days. The Week view has just one.
     if view == 'Month':
         weeks = Calendar(MONDAY).monthdatescalendar(start.year, start.month)
     else:
@@ -178,7 +188,7 @@ def show_grid(assignments, view, start, end, today):
                                 ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']):
             column.markdown(f'<div class="cal-weekday">{name}</div>', unsafe_allow_html=True)
         for week in weeks:
-            # Every day in a week is as tall as its busiest day.
+            # Every day in a week is as tall as its busiest day (heights are in pixels).
             most_due = max(len(due_on.get(day, [])) for day in week)
             height = max(112 if view == 'Month' else 220, 86 + most_due * 44)
             for column, day in zip(st.columns(7, gap='small'), week):
@@ -209,6 +219,7 @@ def show_day(day, assignments, height, view, in_period, today):
 
     clicked = None
     with st.container(height=height, border=True, key=f'cal_{kind}_{day:%Y%m%d}'):
+        # Days from the month before or after only show their number.
         if not in_period:
             st.caption(str(day.day))
             return None
@@ -218,6 +229,7 @@ def show_day(day, assignments, height, view, in_period, today):
         count = f'<span class="cal-busy-count">{len(assignments)} due</span>' if len(assignments) > 1 else ''
         st.markdown(f'<div class="cal-date"><span class="{date_class}">{label}</span>{count}</div>',
                     unsafe_allow_html=True)
+        # A button for each assignment due that day, with a red dot if it's overdue.
         for row in assignments:
             overdue = urgency(row['due_date'], row['status'], today) == 'Overdue'
             if st.button(('🔴 ' if overdue else '') + row['title'], width='stretch',

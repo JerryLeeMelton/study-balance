@@ -4,6 +4,7 @@ Developer: Ana (Task #7). Requirements: FR-012, BR-001, BR-009, BR-013.
 """
 from database.connection import connect, query
 
+# The reasons a student can choose from, and the ones that also need a written explanation.
 ARCHIVE_REASONS = (
     'Course Completed',
     'Course Postponed',
@@ -70,11 +71,12 @@ def change_course_status(user_id, course_id, event_type, reason, explanation='')
     old_status, new_status = (('Active', 'Archived') if event_type == 'Archive'
                               else ('Archived', 'Active'))
 
-    # Its own connection, so both changes below are saved together or not at all.
+    # Use a separate connection, so that changes 1 and 2 below are saved together or not at all.
     connection = connect()
     try:
         cursor = connection.cursor(dictionary=True)
 
+        # Check that the course belongs to the student and can be archived or restored.
         # FOR UPDATE stops anything else from changing these rows until we finish.
         cursor.execute('SELECT status FROM courses WHERE course_id = %s AND user_id = %s FOR UPDATE',
                        (course_id, user_id))
@@ -84,12 +86,14 @@ def change_course_status(user_id, course_id, event_type, reason, explanation='')
         if course['status'] != old_status:
             raise ValueError(f"This course is already {course['status'].lower()}.")
 
+        # Count the finished and unfinished assignments.
         cursor.execute('SELECT status FROM assignments WHERE course_id = %s FOR UPDATE', (course_id,))
         progress = calculate_progress_snapshot(cursor.fetchall())
         if reason == 'Course Completed' and progress['pending_assignments'] > 0:
             raise ValueError('This course has unfinished assignments. Complete them first, '
                              'or select another reason.')
 
+        # Change 1: the course's status.
         cursor.execute('''
             UPDATE courses
             SET status = %s,
@@ -97,6 +101,7 @@ def change_course_status(user_id, course_id, event_type, reason, explanation='')
                 updated_at = UTC_TIMESTAMP()
             WHERE course_id = %s''', (new_status, new_status, course_id))
 
+        # Change 2: a new line in the history, with the reason and the progress so far.
         cursor.execute('''
             INSERT INTO course_status_history
                 (course_id, event_type, reason, explanation, event_at, total_assignments,
@@ -106,7 +111,7 @@ def change_course_status(user_id, course_id, event_type, reason, explanation='')
              progress['completed_assignments'], progress['pending_assignments'],
              progress['completion_percentage']))
 
-        connection.commit()
+        connection.commit()  # saves both changes
     finally:
         # Closing without a commit cancels any unsaved changes.
         connection.close()

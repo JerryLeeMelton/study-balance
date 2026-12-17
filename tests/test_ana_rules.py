@@ -3,9 +3,9 @@
 # Developer: Ana
 # Task #7 - Courses, Assignments and Priority
 #
-# Testing framework: unittest
-# Consistent with Tim's test_rules.py
-# No MySQL records are modified.
+# Each test runs a piece of the app with sample values and checks that the answer is right.
+# The tests don't use the database, so they never change any saved data.
+# To run all the tests: python -m unittest discover -s tests
 
 import unittest
 
@@ -34,11 +34,13 @@ from utils.dates import urgency
 
 # -------------------------------------------
 # 1. COURSE VALIDATION
+# Good course details are accepted, and bad ones are rejected.
 # FR-007, FR-009
 # -------------------------------------------
 
 class CourseRules(unittest.TestCase):
 
+    # setUp runs before each test. This gives every test a valid course to start from.
     def setUp(self):
 
         self.course = {
@@ -116,6 +118,7 @@ class CourseRules(unittest.TestCase):
 
 # -------------------------------------------
 # 2. ASSIGNMENT PRIORITY AND STATUS
+# Only the official priorities and statuses can be chosen.
 # -------------------------------------------
 
 class AssignmentRules(unittest.TestCase):
@@ -147,6 +150,7 @@ class AssignmentRules(unittest.TestCase):
 
 # -------------------------------------------
 # 3. AUTOMATIC URGENCY CLASSIFICATION
+# The days left until the due date give the right urgency.
 # FR-026 to FR-029
 # BR-005, BR-008
 # -------------------------------------------
@@ -159,6 +163,7 @@ class UrgencyRules(unittest.TestCase):
 
     def test_urgency_boundaries(self):
 
+        # (days until due, expected urgency)
         cases = [
             (-1, 'Overdue'),
             (0, 'Critical'),
@@ -219,6 +224,7 @@ class UrgencyRules(unittest.TestCase):
 
 # -------------------------------------------
 # 4. ACADEMIC PROGRESS
+# Finished and unfinished assignments are counted correctly.
 # FR-011
 # BR-009, BR-013
 # -------------------------------------------
@@ -320,6 +326,7 @@ class ProgressRules(unittest.TestCase):
 
 # -------------------------------------------
 # 5. COURSE ARCHIVE AND RESTORE RULES
+# The lists of reasons, and which reasons need an explanation, are correct.
 # FR-012, BR-013
 # -------------------------------------------
 

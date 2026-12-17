@@ -8,6 +8,7 @@ from decimal import Decimal, InvalidOperation
 from database.connection import query
 from utils.dates import urgency
 
+# The choices in the Priority and Status dropdowns.
 PRIORITIES = ('Low', 'Medium', 'High')
 STATUSES = ('Not Started', 'In Progress', 'Completed')
 
@@ -36,6 +37,7 @@ SELECT_ASSIGNMENTS = '''
 
 
 def get_assignment_types():
+    """The list of assignment types, such as Homework and Quiz."""
     return query('SELECT type_id, name FROM assignment_types ORDER BY type_id')
 
 
@@ -89,6 +91,7 @@ def validate_assignment(user_id, course_id, type_id, title, description, due_dat
         raise ValueError('Select Low, Medium or High priority.')
     if status not in STATUSES:
         raise ValueError('Select a valid assignment status.')
+    # The course must be one of the student's own active courses, and the type must exist.
     if not query("SELECT 1 FROM courses WHERE user_id = %s AND course_id = %s AND status = 'Active'",
                  (user_id, course_id)):
         raise ValueError('Select an active course.')
@@ -100,6 +103,7 @@ def validate_assignment(user_id, course_id, type_id, title, description, due_dat
 
 def add_assignment(user_id, course_id, type_id, title, description, due_date, estimated_hours,
                    priority, status, notes):
+    """Check the form values, then save a new assignment (FR-013)."""
     values = validate_assignment(user_id, course_id, type_id, title, description, due_date,
                                  estimated_hours, priority, status, notes)
     query('''
@@ -112,10 +116,12 @@ def add_assignment(user_id, course_id, type_id, title, description, due_date, es
 
 def update_assignment(user_id, assignment_id, course_id, type_id, title, description, due_date,
                       estimated_hours, priority, status, notes):
+    """Check the form values, then save the changes to an assignment (FR-015)."""
     get_editable_assignment(user_id, assignment_id)
     values = validate_assignment(user_id, course_id, type_id, title, description, due_date,
                                  estimated_hours, priority, status, notes)
-    # completed_at keeps its first value while the assignment stays completed.
+    # completed_at is when the assignment was first marked Completed. It's cleared if the
+    # assignment is reopened.
     query('''
         UPDATE assignments
         SET course_id = %s, type_id = %s, title = %s, description = %s, due_date = %s,

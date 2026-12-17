@@ -63,6 +63,7 @@ def read_csv(filename):
 
 
 def create_database(cur):
+    """Erase the old database, if there is one, and create a new one with empty tables."""
     cur.execute(f'DROP DATABASE IF EXISTS `{DB_NAME}`')
     cur.execute(f'CREATE DATABASE `{DB_NAME}` CHARACTER SET utf8mb4')
     cur.execute(f'USE `{DB_NAME}`')
@@ -76,6 +77,7 @@ def official_type_ids(cur):
 
 
 def load_csv_data(cur, password_hash):
+    """Load the sample students, courses and assignments. Returns the number of students."""
     users = read_csv('users.csv')
     courses = read_csv('courses.csv')
     assignments = read_csv('assignments.csv')
@@ -101,9 +103,11 @@ def load_csv_data(cur, password_hash):
 
 
 def add_demo_students(cur, password_hash):
+    """Add the students in demo_data.py, with their courses and assignments."""
     today = date.today()
     type_ids = official_type_ids(cur)
 
+    # These turn "days from today" into a real date, and into 9:00 AM on that date.
     def day(offset):
         return today + timedelta(days=offset)
 
@@ -142,11 +146,13 @@ def add_demo_students(cur, password_hash):
 
 
 def main():
+    """Ask for confirmation, then rebuild the database and fill it."""
     print(f'This will ERASE the "{DB_NAME}" database, including any accounts registered in the app,')
     print('and rebuild it with the sample data.')
     if input('Continue? (y/n) ').strip().lower() != 'y':
         raise SystemExit('Cancelled. Nothing was changed.')
 
+    # Connect to MySQL, and explain how to fix the most common problems if that fails.
     try:
         conn = connect(database=None)
     except KeyError:
@@ -160,6 +166,7 @@ def main():
         print('Creating the database, tables and views...')
         create_database(cur)
 
+        # The database stores a scrambled version (a "hash") of a password, never the password.
         password_hash = PasswordHasher().hash(SAMPLE_PASSWORD)
         print('Loading the sample students from data/...')
         sample_count = load_csv_data(cur, password_hash)

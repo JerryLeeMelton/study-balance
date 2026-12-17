@@ -1,3 +1,4 @@
+"""The Registration page, where a student creates an account."""
 import streamlit as st
 from mysql.connector import Error, errorcode
 from modules.auth.auth_service import register
@@ -5,6 +6,7 @@ from utils.display import show_database_error
 from utils.timezones import get_timezones, get_browser_timezone
 
 def render():
+    """Show the form, and create the account when it is submitted."""
     st.header('Create account')
 
     timezones = get_timezones()
@@ -25,6 +27,7 @@ def render():
         except ValueError as e:
             st.error(str(e))
         except Error as e:
+            # ER_DUP_ENTRY means the database already has an account with this email.
             if e.errno == errorcode.ER_DUP_ENTRY:
                 st.error('Email already registered.')
             else:

@@ -157,7 +157,10 @@ UPCOMING = '''
 
 
 def event_style(key, color):
-    """One assignment in the grid, in its course's color."""
+    """One assignment in the grid, in its course's color.
+
+    The two characters after each {color}, such as 12 or 55, make the color lighter.
+    """
     return f'''
 .st-key-{key} button {{
     background-color: {color}12;

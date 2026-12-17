@@ -43,6 +43,7 @@ def validate_course(name, instructor, description, start_date, end_date, color):
             raise ValueError('Invalid course date.')
     if start_date and end_date and end_date < start_date:
         raise ValueError('End date cannot be before start date.')
+    # A color is a # and six letters or numbers, for example #2563EB.
     if not re.fullmatch(r'#[0-9a-fA-F]{6}', color):
         raise ValueError('Invalid course color.')
     return name, instructor, description, start_date, end_date, color
@@ -62,6 +63,7 @@ def check_course_exists(user_id, course_id):
 
 
 def add_course(user_id, name, instructor, description, start_date, end_date, color):
+    """Check the form values, then save a new course (FR-007)."""
     values = validate_course(name, instructor, description, start_date, end_date, color)
     check_name_is_new(user_id, values[0])
     query('''
@@ -72,6 +74,7 @@ def add_course(user_id, name, instructor, description, start_date, end_date, col
 
 
 def update_course(user_id, course_id, name, instructor, description, start_date, end_date, color):
+    """Check the form values, then save the changes to a course (FR-009)."""
     values = validate_course(name, instructor, description, start_date, end_date, color)
     check_course_exists(user_id, course_id)
     check_name_is_new(user_id, values[0], course_id)

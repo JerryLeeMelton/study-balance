@@ -35,6 +35,7 @@ def get_events(user_id, start, end, course_id=None):
     """Assignments due from start up to, but not including, end (FR-030, FR-033)."""
     sql = SELECT_ASSIGNMENTS + ' AND a.due_date >= %s AND a.due_date < %s'
     params = [user_id, start, end]
+    # Only include one course if the student chose one.
     if course_id is not None:
         sql += ' AND c.course_id = %s'
         params.append(course_id)

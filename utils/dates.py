@@ -9,7 +9,7 @@ def local_today(time_zone):
 
 
 def urgency(due_date, status, today):
-    """Work out how urgent an assignment is (FR-026, BR-005, BR-008)."""
+    """Work out how urgent an assignment is from the days left (FR-026, BR-005, BR-008)."""
     if status == 'Completed':
         return 'Completed'
     days = (due_date - today).days

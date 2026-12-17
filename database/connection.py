@@ -1,9 +1,11 @@
+"""Connects the app to MySQL. Almost everything the app reads or saves goes through query()."""
 import os
 from decimal import Decimal
 
 import mysql.connector
 from dotenv import load_dotenv
 
+# Load the database settings, such as the password, from the .env file.
 load_dotenv()
 
 DB_NAME = os.getenv('DB_NAME', 'studybalance')
@@ -17,14 +19,21 @@ def connect(database=DB_NAME):
 
 
 def query(sql, params=(), *, write=False):
-    """Return rows as dictionaries, or last inserted ID for writes."""
+    """Run one SQL command.
+
+    Reading returns a list of rows, each one a dictionary like {'title': 'SQL Quiz'}.
+    To add, change or delete something, use write=True. That returns the ID of a newly added row.
+
+    Put %s in the SQL wherever a value goes, and pass the values in params. This keeps text
+    typed by users from ever being run as SQL.
+    """
     conn = connect()
     try:
         cur = conn.cursor(dictionary=True)
         try:
             cur.execute(sql, params)
             if write:
-                conn.commit()
+                conn.commit()  # makes the change permanent
                 return cur.lastrowid
             # MySQL sends DECIMAL columns (hours, percentages) as Decimal objects, which
             # charts can't plot. Turn them into ordinary numbers.
@@ -33,4 +42,5 @@ def query(sql, params=(), *, write=False):
         finally:
             cur.close()
     finally:
+        # Always close the connection, even if something went wrong.
         conn.close()

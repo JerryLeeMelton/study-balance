@@ -4,7 +4,8 @@ Each function returns plain Python data (dictionaries and lists), so the page
 and the charts don't need any SQL. Every query filters by user_id, so students
 only ever see their own data (FR-006, BR-001).
 
-The views are described in database/README.md.
+Views are queries saved in the database. These ones do the math for us. They are described
+in database/README.md.
 """
 from database.connection import query
 
