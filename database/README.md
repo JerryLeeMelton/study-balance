@@ -60,6 +60,8 @@ WHERE c.user_id = %s
 
 The four tables match the ERD exactly: `users`, `courses`, `assignments` and `assignment_types`. See the ERD in the project documentation for every column.
 
+There is one extra table that isn't in the ERD: `course_status_history`. The Courses page adds a row to it each time a course is archived or restored, with the reason the student picked and the course's progress at that moment. Only the Courses page writes to it.
+
 The database enforces these rules itself, so a bad save fails with an error:
 
 - Email must be unique.

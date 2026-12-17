@@ -131,3 +131,13 @@ The Analytics page is in `modules/analytics/` and follows the Analytics wirefram
 - `analytics.py` lays out the page: workload on top, progress below.
 
 Workload counts active courses only. Progress counts every course, so archived courses appear in progress by course, marked "(archived)".
+
+## Notes on the courses and assignments pages
+
+Written by Ana (FR-007 to FR-029). The pages are in `modules/courses/` and `modules/assignments/`. Each folder has a page file (`courses.py`, `assignments.py`) and a `_service.py` file with the database queries.
+
+- Archiving or restoring a course asks for a reason and a confirmation. Each one is saved in the `course_status_history` table, with the course's progress at that moment, and shown under "Course Activity". `course_status_service.py` handles this.
+- Assignments in an archived course are read-only, and restoring the course makes them editable again.
+- A course can only be deleted when it has no assignments (BR-011).
+- Urgency is worked out in Python with the student's own date, the same way the calendar does it.
+- Her tests are in `tests/test_ana_rules.py`.

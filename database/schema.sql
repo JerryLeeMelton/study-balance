@@ -88,6 +88,30 @@ CREATE TABLE assignments (
     CONSTRAINT chk_assignments_hours CHECK (estimated_hours > 0)
 );
 
+-- Not in the ERD: added for the Courses page. One row each time a course is
+-- archived or restored, with the reason the student gave and the course's
+-- progress at that moment (BR-013).
+CREATE TABLE course_status_history (
+    event_id               INT           NOT NULL AUTO_INCREMENT,
+    course_id              INT           NOT NULL,
+    event_type             ENUM('Archive', 'Restore') NOT NULL,
+    reason                 VARCHAR(100)  NOT NULL,
+    explanation            TEXT,
+    event_at               DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    total_assignments      INT           NOT NULL DEFAULT 0,
+    completed_assignments  INT           NOT NULL DEFAULT 0,
+    pending_assignments    INT           NOT NULL DEFAULT 0,
+    completion_percentage  DECIMAL(5,2)  NOT NULL DEFAULT 0.00,
+
+    PRIMARY KEY (event_id),
+    KEY idx_history_course_event (course_id, event_at),
+    -- CASCADE: deleting an (empty) course also deletes its history rows.
+    CONSTRAINT fk_history_course FOREIGN KEY (course_id) REFERENCES courses (course_id) ON DELETE CASCADE,
+    CONSTRAINT chk_history_counts CHECK (completed_assignments >= 0 AND pending_assignments >= 0
+                                         AND completed_assignments + pending_assignments = total_assignments),
+    CONSTRAINT chk_history_percentage CHECK (completion_percentage BETWEEN 0 AND 100)
+);
+
 -- The fixed list of assignment types from the requirements.
 INSERT INTO assignment_types (type_id, name, description) VALUES
     (1, 'Homework', 'Homework assignment'),
