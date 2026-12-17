@@ -3,6 +3,9 @@ from modules.auth.session import current_user_id, logout
 from modules.auth import login, registration
 from modules.profile import profile
 from modules.calendar import calendar
+from modules.analytics import analytics
+from modules.courses import courses
+from modules.assignments import assignments
 
 st.set_page_config(page_title='StudyBalance', layout='wide')
 
@@ -19,8 +22,25 @@ st.markdown('''<style>
 </style>''', unsafe_allow_html=True)
 
 uid = current_user_id()
-pages = {'Login': login, 'Registration': registration} if uid is None else {'Calendar': calendar, 'Profile': profile}
-icons = {'Login': '→', 'Registration': '+', 'Calendar': '▦', 'Profile': '◉'}
+pages = {
+    'Login': login,
+    'Registration': registration
+} if uid is None else {
+    'Courses': courses,
+    'Assignments': assignments,
+    'Calendar': calendar,
+    'Analytics': analytics,
+    'Profile': profile
+}
+icons = {
+    'Login': '→',
+    'Registration': '+',
+    'Courses': '📚',
+    'Assignments': '☷',
+    'Calendar': '▦',
+    'Analytics': '📊',
+    'Profile': '◉'
+}
 state_key = 'studybalance_page'
 if st.session_state.get(state_key) not in pages:
     st.session_state[state_key] = 'Login' if uid is None else 'Profile'
